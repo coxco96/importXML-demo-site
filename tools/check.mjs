@@ -1,0 +1,273 @@
+// Optional browser checks. No part of this file is loaded by the website.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// The override supports temporary QA installations outside the checkout.
+const require = createRequire(process.env.COMPANION_QA_PACKAGES || import.meta.url);
+const { chromium } = require('playwright');
+const axe = require('axe-core');
+const { HtmlValidate } = require('html-validate');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const banner = 'This website accompanies a web scraping guide. Example pages are provided for educational purposes.';
+const mount = '/preview-subdirectory/';
+const validator = new HtmlValidate({ extends: ['html-validate:recommended'] });
+const pages = [];
+const titles = new Set();
+
+async function findPages(directory) {
+  for (const item of await readdir(directory, { withFileTypes: true })) {
+    if (item.name.startsWith('.') || ['node_modules', 'tools'].includes(item.name)) continue;
+    const path = join(directory, item.name);
+    if (item.isDirectory()) await findPages(path);
+    else if (item.name.endsWith('.html')) pages.push(path);
+  }
+}
+await findPages(root);
+assert.equal(pages.length, 12, 'Expected a homepage, a complete index and ten standalone example pages');
+
+// Serve under a prefix to catch accidental root-relative paths before hosting.
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    assert(pathname.startsWith(mount));
+    const relative = pathname.slice(mount.length) || 'index.html';
+    assert(!relative.split('/').some(part => part.startsWith('.') || part === 'tools' || part === 'node_modules'));
+    const path = resolve(root, relative);
+    assert(path.startsWith(root + sep));
+    const content = await readFile(path);
+    const type = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' }[extname(path)] || 'application/octet-stream';
+    response.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` });
+    response.end(content);
+  } catch {
+    response.writeHead(404);
+    response.end('Not found');
+  }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const base = `http://127.0.0.1:${server.address().port}${mount}`;
+let browser;
+const warnings = [];
+const output = process.env.COMPANION_QA_OUTPUT;
+if (output) await mkdir(output, { recursive: true });
+
+async function capture(page, relative, state) {
+  if (!output) return;
+  const name = relative.replace(/[^a-zA-Z0-9-]/g, '-');
+  await page.screenshot({ path: join(output, `${name}-${state}.png`), fullPage: true });
+}
+
+async function checkLayout(page, label) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: innerWidth,
+    document: document.documentElement.scrollWidth,
+    clipped: [...document.querySelectorAll('h1, h2, h3, p, a')].filter(element => {
+      const style = getComputedStyle(element);
+      return ['hidden', 'clip'].includes(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+    }).map(element => element.textContent.trim()),
+  }));
+  assert(dimensions.document <= dimensions.viewport + 1, `${label}: horizontal page overflow`);
+  assert.deepEqual(dimensions.clipped, [], `${label}: clipped text`);
+}
+
+try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  for (const file of pages) {
+    const relative = file.slice(root.length + 1).split(sep).join('/');
+    const url = new URL(relative, base).href;
+    const source = await readFile(file, 'utf8');
+    assert(source.includes(banner), `${relative}: missing original-HTML educational banner`);
+    const validation = await validator.validateString(source, file);
+    assert(validation.valid, JSON.stringify(validation.results, null, 2));
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+    page.on('requestfailed', request => errors.push(request.url()));
+    await page.goto(url);
+    const title = await page.title();
+    assert(!titles.has(title), `${relative}: duplicate title`);
+    titles.add(title);
+    assert.equal(await page.locator('h1').count(), 1);
+    assert.equal(await page.locator('main').count(), 1);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    const match = relative.match(/^examples\/example-(\d+)\.html$/);
+    const number = match ? Number(match[1]) : null;
+    const chapter = number ? (number <= 5 ? 'IMPORTHTML' : 'IMPORTXML') : null;
+    const isIndex = relative === 'all-examples.html';
+    assert(number || isIndex || relative === 'index.html', `Unexpected page ${relative}`);
+    const homeLink = page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Home', exact: true });
+    assert.equal(await homeLink.count(), 1);
+    assert.equal((await homeLink.textContent()).trim(), '');
+    assert.equal(await homeLink.locator('svg').getAttribute('aria-hidden'), 'true');
+    assert.equal(await homeLink.getAttribute('aria-current'), relative === 'index.html' ? 'page' : null);
+    const chapters = page.getByRole('navigation', { name: 'Chapters', exact: true });
+    assert.deepEqual(await chapters.getByRole('link').allTextContents(), ['IMPORTHTML', 'IMPORTXML']);
+    for (const [label, first] of [['IMPORTHTML', 1], ['IMPORTXML', 6]]) {
+      const link = chapters.getByRole('link', { name: label, exact: true });
+      assert.equal(await link.getAttribute('aria-current'), label === chapter ? 'true' : null);
+      const href = await link.getAttribute('href');
+      assert(new URL(href, url).pathname.endsWith(`/examples/example-${first}.html`));
+    }
+    if (number) {
+      assert.equal(await page.locator('h1').innerText(), `Example ${number}`);
+      assert.equal(await page.locator('main p').innerText(), 'Example content forthcoming.');
+      const examples = page.getByRole('navigation', { name: `${chapter} examples`, exact: true });
+      const start = number <= 5 ? 1 : 6;
+      assert.deepEqual(await examples.getByRole('link').allTextContents(), Array.from({ length: 5 }, (_, i) => `Example ${start + i}`));
+      assert.equal(await examples.locator('[aria-current="page"]').innerText(), `Example ${number}`);
+      assert.equal(await examples.locator('[aria-current="page"]').count(), 1);
+    } else if (isIndex) {
+      assert.equal(await page.locator('nav').count(), 2);
+      assert.equal(await page.locator('h1').innerText(), 'All examples');
+      assert.deepEqual(await page.locator('main a').allTextContents(), Array.from({ length: 10 }, (_, i) => `Example ${i + 1}`));
+      assert.deepEqual(await page.locator('main h2').allTextContents(), ['IMPORTHTML', 'IMPORTXML']);
+    } else {
+      assert.equal(await page.locator('nav').count(), 2);
+      assert.equal(await page.locator('.guide-placeholder').innerText(), 'this guide');
+      assert.equal(await page.getByRole('link', { name: 'this guide', exact: true }).count(), 0);
+    }
+
+    const indexLink = page.getByRole('contentinfo').getByRole('link', { name: 'All examples', exact: true });
+    assert.equal(await indexLink.count(), 1);
+    assert.equal(await indexLink.getAttribute('aria-current'), isIndex ? 'page' : null);
+    assert(new URL(await indexLink.getAttribute('href'), url).pathname.endsWith('/all-examples.html'));
+
+    if (output) {
+      const session = await page.context().newCDPSession(page);
+      const tree = await session.send('Accessibility.getFullAXTree');
+      await writeFile(join(output, `${relative.replace(/[^a-zA-Z0-9-]/g, '-')}-accessibility-tree.json`), JSON.stringify(tree, null, 2));
+      await session.detach();
+    }
+
+    // Verify destinations and dependencies without assuming a production origin.
+    for (const target of await page.locator('a[href], link[href], img[src], script[src]').evaluateAll(elements => elements.map(element => element.getAttribute('href') || element.getAttribute('src')))) {
+      assert(!target.startsWith('/') && !/^https?:/.test(target), `${relative}: non-relative resource ${target}`);
+      const destination = new URL(target, url);
+      const response = await page.request.get(destination.href);
+      assert(response.ok(), `${relative}: broken destination ${target}`);
+      if (destination.hash) {
+        const html = await response.text();
+        const id = decodeURIComponent(destination.hash.slice(1));
+        assert(html.includes(`id="${id}"`), `${relative}: missing fragment ${target}`);
+      }
+    }
+
+    await page.addScriptTag({ content: axe.source });
+    const audit = await page.evaluate(async () => axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+    }));
+    assert.equal(audit.violations.length, 0, JSON.stringify(audit.violations, null, 2));
+    warnings.push(...audit.incomplete.map(item => `${relative}: ${item.id}`));
+
+    // Genuine keyboard events, including skip-link activation and native anchors.
+    await page.reload();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
+    const skip = await page.locator(':focus').boundingBox();
+    assert(skip.y >= 0 && skip.width >= 44 && skip.height >= 44);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content');
+    assert.equal(await page.locator(':focus').evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
+    // A reload at #main-content can restore focus to main. Start a fresh
+    // document so the sequence measures entry from the browser, not restoration.
+    await page.goto('about:blank');
+    await page.goto(url);
+    const order = [];
+    for (let index = 0; index < await page.locator('a[href]').count(); index++) {
+      await page.keyboard.press('Tab');
+      const focused = page.locator(':focus');
+      order.push(await focused.getAttribute('aria-label') || (await focused.textContent()).trim().replace(/\s+/g, ' '));
+      assert.equal(await focused.evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
+      const bounds = await focused.boundingBox();
+      assert(bounds.width >= 44 && bounds.height >= 44, 'Standalone link target below 44px');
+    }
+    const expectedOrder = ['Skip to main content', 'Home', 'IMPORTHTML', 'IMPORTXML'];
+    if (number) {
+      const start = number <= 5 ? 1 : 6;
+      expectedOrder.push(...Array.from({ length: 5 }, (_, index) => `Example ${start + index}`));
+    } else if (isIndex) expectedOrder.push(...Array.from({ length: 10 }, (_, index) => `Example ${index + 1}`));
+    else expectedOrder.push('Click here to begin');
+    expectedOrder.push('All examples');
+    assert.deepEqual(order, expectedOrder);
+    for (const name of expectedOrder.slice(0, -1).reverse()) {
+      await page.keyboard.press('Shift+Tab');
+      const focused = page.locator(':focus');
+      assert.equal(await focused.getAttribute('aria-label') || (await focused.textContent()).trim(), name);
+    }
+
+    await page.goto('about:blank');
+    await page.goto(url);
+    for (const width of [1440, 768, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await checkLayout(page, `${relative} at ${width}px`);
+      await capture(page, relative, `${width}px`);
+    }
+    // Text enlargement is distinct from browser zoom; all tokens use rem units.
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    await checkLayout(page, `${relative}: 200% text at 320px`);
+    await capture(page, relative, '200-percent-text');
+    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+    await checkLayout(page, `${relative}: WCAG text spacing plus enlarged text`);
+    await capture(page, relative, 'text-spacing');
+    await page.reload();
+    for (const preferences of [{ forcedColors: 'active' }, { reducedMotion: 'reduce' }]) {
+      await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference', ...preferences });
+      await checkLayout(page, `${relative}: ${JSON.stringify(preferences)}`);
+      await capture(page, relative, Object.keys(preferences)[0]);
+    }
+    await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
+    await page.addScriptTag({ content: axe.source });
+    const mobileAudit = await page.evaluate(async () => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+    assert.equal(mobileAudit.violations.length, 0, JSON.stringify(mobileAudit.violations, null, 2));
+    warnings.push(...mobileAudit.incomplete.map(item => `${relative} mobile: ${item.id}`));
+    assert.deepEqual(errors, [], `${relative}: console/network errors`);
+    const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+    const staticPage = await noScript.newPage();
+    await staticPage.goto(url);
+    assert.equal(await staticPage.locator('main').innerText(), await page.locator('main').innerText());
+    await staticPage.getByRole('contentinfo').getByRole('link', { name: 'All examples', exact: true }).click();
+    assert.equal(await staticPage.locator('h1').innerText(), 'All examples');
+    assert.equal(await staticPage.locator('main a').count(), 10);
+    await staticPage.locator('main').getByRole('link', { name: 'Example 10', exact: true }).click();
+    assert.equal(await staticPage.locator('h1').innerText(), 'Example 10');
+    await staticPage.getByRole('link', { name: 'Home', exact: true }).click();
+    assert.equal(await staticPage.locator('h1').innerText(), 'Welcome to the web scraping tutorial');
+    if (relative === 'index.html') {
+      await staticPage.getByRole('link', { name: 'Click here to begin', exact: true }).click();
+      assert.equal(await staticPage.locator('h1').innerText(), 'Example 1');
+    }
+    await noScript.close();
+    await page.close();
+    console.log(`PASS ${relative}: HTML, axe (${audit.passes.length} passed rules), links, keyboard, 4 viewport widths, text size/spacing, preference emulation, no-JS and subdirectory hosting`);
+  }
+
+  // Explicit token pairs, including secondary text and interactive states.
+  const css = await readFile(join(root, 'assets/css/styles.css'), 'utf8');
+  const tokens = Object.fromEntries([...css.matchAll(/--(color-[\w-]+): (#[\da-f]{6});/g)].map(match => [match[1], match[2]]));
+  function luminance(hex) {
+    const channels = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  }
+  for (const foreground of ['color-ink', 'color-muted', 'color-accent', 'color-accent-hover']) {
+    for (const background of ['color-paper', 'color-surface', 'color-tint']) {
+      const values = [luminance(tokens[foreground]), luminance(tokens[background])].sort((a, b) => b - a);
+      const ratio = (values[0] + 0.05) / (values[1] + 0.05);
+      assert(ratio >= 4.5, `${foreground}/${background}: text contrast ${ratio}`);
+      console.log(`Contrast ${foreground}/${background}: ${ratio.toFixed(2)}:1`);
+    }
+  }
+  for (const background of ['color-paper', 'color-surface', 'color-tint']) {
+    const ratio = (luminance(tokens[background]) + 0.05) / (luminance(tokens['color-control-border']) + 0.05);
+    assert(ratio >= 3, `Control boundary contrast: ${ratio}`);
+    console.log(`Control border/${background}: ${ratio.toFixed(2)}:1`);
+  }
+  console.log(`Axe items requiring manual review: ${warnings.length ? warnings.join(', ') : 'none'}`);
+  console.log('Automated checks passed. Continue with the manual checklist in ACCESSIBILITY.md.');
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+}

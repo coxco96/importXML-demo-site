@@ -1,0 +1,278 @@
+/* Shared design tokens. Keep future page-specific structures independent of layout. */
+:root {
+  color-scheme: light;
+  --color-paper: #f8f7f2;
+  --color-surface: #ffffff;
+  --color-ink: #172e40;
+  --color-muted: #465b66;
+  --color-accent: #215e62;
+  --color-accent-hover: #143e42;
+  --color-tint: #e8efeb;
+  --color-border: #b6c2bf;
+  --color-control-border: #637875;
+  --color-focus: #172e40;
+  --color-focus-gap: #ffffff;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-introduction: 1.25rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+  --border-width: 1px;
+  --border-rule: var(--border-width) solid var(--color-border);
+  --radius-control: 0.125rem;
+  --layout-width: 64rem;
+  --layout-gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 65ch;
+  --target-size: 2.75rem;
+  --focus-width: 3px;
+  --focus-offset: 4px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-block: var(--space-4); }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.site-container {
+  width: min(var(--layout-width), calc(100% - 2 * var(--layout-gutter)));
+  margin-inline: auto;
+}
+h1, h2, h3, h4, h5, h6 { line-height: 1.2; text-wrap: pretty; }
+h1, h2 { font-family: var(--font-display); font-weight: 400; }
+h1 { margin: 0 0 var(--space-5); font-size: clamp(2.25rem, 4vw, 3.25rem); }
+h2 { margin: 0 0 var(--space-5); font-size: clamp(1.75rem, 3vw, 2.25rem); }
+h3 { margin: 0 0 var(--space-3); font-size: 1.125rem; }
+p { margin: 0 0 var(--space-5); }
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+a:hover { color: var(--color-accent-hover); text-decoration-thickness: 0.14em; }
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-focus-gap);
+}
+/* Fragment destinations also receive a visible focus indicator after navigation. */
+main:focus, section[tabindex="-1"]:focus {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 2rem));
+}
+.skip-link:focus { transform: none; }
+/* Banner design retained; wording now describes the neutral guide companion. */
+.educational-banner {
+  background: var(--color-tint);
+  border-block-end: var(--border-rule);
+  font-size: var(--text-small);
+}
+.educational-banner p { margin: 0; padding-block: var(--space-3); }
+.educational-banner strong { color: var(--color-accent); }
+.site-header { border-block-end: var(--border-rule); }
+.home-navigation { display: flex; justify-content: center; padding-block: var(--space-2); }
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+  color: var(--color-muted);
+  border-radius: var(--radius-control);
+}
+.home-link:hover { background: var(--color-tint); color: var(--color-accent-hover); }
+.home-link svg { flex: none; }
+.navigation-row {
+  padding-inline: var(--layout-gutter);
+  border-block-start: var(--border-rule);
+}
+.navigation-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.navigation-row li + li { margin-block-start: 0; }
+.navigation-row a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  color: var(--color-ink);
+  text-align: center;
+}
+.navigation-row a:hover { background: var(--color-tint); }
+.chapter-navigation ul { max-width: 28rem; }
+.chapter-navigation li { flex: 1 1 8rem; min-width: 0; }
+.chapter-navigation a {
+  padding: var(--space-3) var(--space-1);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.chapter-navigation [aria-current="true"] {
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.5em;
+}
+.example-navigation { padding-block: var(--space-2); }
+.example-navigation ul { gap: var(--space-2); }
+.example-navigation a {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  text-decoration-thickness: 0.06em;
+}
+.example-navigation [aria-current="page"] {
+  border-color: var(--color-accent);
+  background: var(--color-tint);
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-block: var(--space-8);
+}
+.home-introduction { width: 100%; max-width: 44rem; text-align: center; }
+.home-introduction h1 { max-width: 25ch; margin-inline: auto; font-size: clamp(2rem, 3.4vw, 2.75rem); }
+.home-introduction p { max-width: 54ch; margin: 0 auto var(--space-6); font-size: var(--text-introduction); }
+.example-main { flex: 1; padding-block: var(--space-8); }
+.example-main h1 { font-size: 2.25rem; }
+.example-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7);
+}
+.example-index h2 { font-size: 1.5rem; }
+.index-links { margin: 0; }
+.index-links li + li { margin-block-start: 0; }
+.index-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-1);
+}
+.site-footer { border-block-start: var(--border-rule); text-align: center; }
+.site-footer .site-container { padding-block: var(--space-3); }
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-small);
+}
+.site-footer [aria-current="page"] { font-weight: 700; }
+@media (max-width: 40rem) {
+  .example-index { grid-template-columns: minmax(0, 1fr); }
+}
+/* The main area imposes no dataset structure on future examples. */
+.prose { max-width: var(--measure); min-width: 0; }
+.prose > :last-child { margin-block-end: 0; }
+.content-notice {
+  margin-block: var(--space-6);
+  padding: var(--space-5);
+  border-inline-start: 4px solid var(--color-accent);
+  background: var(--color-tint);
+}
+.content-notice > :last-child { margin-block-end: 0; }
+.metadata, figcaption { color: var(--color-muted); font-size: var(--text-small); }
+.metadata { margin-block: var(--space-3) var(--space-5); }
+.metadata dt { font-weight: 700; }
+.metadata dd { margin: 0 0 var(--space-3); }
+time { font-variant-numeric: tabular-nums; }
+ul, ol { padding-inline-start: var(--space-5); }
+li + li { margin-block-start: var(--space-2); }
+.breadcrumbs li + li { margin-block-start: 0; }
+.directory-entry { padding-block: var(--space-5); border-block-end: var(--border-rule); }
+.directory-entry > :last-child { margin-block-end: 0; }
+figure { margin: var(--space-6) 0; }
+img { display: block; max-width: 100%; height: auto; }
+figcaption { margin-block-start: var(--space-3); }
+.breadcrumbs { margin-block: var(--space-5); font-size: var(--text-small); }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+.breadcrumbs li + li::before { content: "/"; margin-inline-end: var(--space-2); }
+.breadcrumbs a { display: inline-block; padding-block: var(--space-2); }
+/* Use a labelled, focusable .table-scroll wrapper only when a table needs it. */
+.table-scroll { max-width: 100%; overflow-x: auto; margin-block: var(--space-5); }
+table { width: 100%; border-collapse: collapse; text-align: start; }
+caption { margin-block-end: var(--space-3); text-align: start; font-weight: 700; }
+th, td { padding: var(--space-3) var(--space-4); border-block-end: var(--border-rule); vertical-align: top; }
+th { font-weight: 700; }
+thead { background: var(--color-tint); }
+/* Native controls remain native; add visible labels and real behavior before use. */
+button, input, select, textarea { font: inherit; }
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-5);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+button:hover, .button:hover { background: var(--color-accent-hover); color: var(--color-surface); }
+button:disabled { cursor: default; }
+label { display: block; margin-block-end: var(--space-2); font-weight: 700; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  width: 100%;
+  max-width: var(--measure);
+  min-height: var(--target-size);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+textarea { resize: vertical; }
+input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; accent-color: var(--color-accent); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media (forced-colors: active) {
+  :root { --color-focus: Highlight; --color-focus-gap: Canvas; }
+  .educational-banner, .content-notice, button, .button { border: 1px solid CanvasText; }
+  .chapter-navigation [aria-current="true"] { text-decoration-color: currentColor; }
+  .example-navigation [aria-current="page"] { border-color: CanvasText; }
+}

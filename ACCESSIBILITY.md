@@ -1,0 +1,149 @@
+# Accessibility
+
+## Standard and scope
+
+**WCAG 2.2 Level AA is a non-negotiable project requirement.** This review covers the homepage, the complete example index, Examples 1–10 and their shared stylesheet. Preserve and improve accessibility in every revision. This record reports actual evidence and remaining concerns; it does **not** claim complete WCAG conformance.
+
+References: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the [WAI quick reference](https://www.w3.org/WAI/WCAG22/quickref/). A clean automated report cannot establish conformance.
+
+## Design and implementation
+
+- Every document contains its educational banner, native header/navigation/main/footer landmarks and meaningful content in its original HTML. No JavaScript is used by the website. There are no injected components, client-side routes or external assets.
+- English is declared and each page has one H1 and a unique descriptive title including the chapter and example number where applicable. Main content can grow without imposed dataset nesting or fixed heights.
+- The header contains two labelled navigation landmarks on Home (“Site” and “Chapters”) and three on examples (also “IMPORTHTML examples” or “IMPORTXML examples”). They retain identical order and positioning across chapters.
+- Every page’s quiet footer links to the complete index. On the index, that footer link is marked current and no chapter or Home link is marked current. The index groups ten direct example links under two semantic chapter headings, with two columns on wide screens and one on narrow screens.
+- The Home link has the accessible name “Home,” an inline SVG hidden with `aria-hidden="true"`, and a nonfocusable SVG. Its visible icon is 20px while its interactive target is at least 44px in both dimensions. There is no visible “Home” label.
+- All navigation uses native links, not ARIA tabs. `aria-current="page"` marks Home on the homepage or the active example. `aria-current="true"` identifies the active chapter, whose URL still leads to its first example. Neither chapter is current on the homepage.
+- Chapter state uses stronger weight and an underline. Example state uses stronger weight, a border and a subtle background. Color is never the sole indicator. Hover and focus provide additional visible feedback.
+- Navigation is centered, wraps into rows and never requires horizontal scrolling. It has no collapsed menu, dropdown or pointer-only behavior. Equal chapter widths prevent active-state weight changes from shifting the navigation.
+- The skip link becomes visible on focus and targets `main` with `tabindex="-1"`. It moves focus without adding an ordinary tab stop to the main area. No positive tabindex, custom shortcuts or keyboard traps are introduced.
+- Focus uses a 3px navy outline, 4px offset and white separation. Main also receives a visible outline after skip navigation. No sticky headers or overlays obscure focus.
+- Text uses relative sizes, comfortable line height, flexible widths and natural vertical growth. Primary body text is 1.0625rem; supporting navigation and banner text is 0.9375rem. Headings remain live text. The homepage introduction centers in the available space and grows naturally on narrow/enlarged layouts.
+- Inline links are underlined. The homepage call to action is a native link to Example 1. The pending guide URL is plain text without link styling or a keyboard stop; there is no fake destination.
+- The previous banner’s tint, border and typography are retained with neutral educational copy. Warm paper, navy and teal meet the contrast checks below.
+- Forced-colors mode retains system-color focus and visible current-example borders. No animation, flashing, sound, time limits, hover-only information, gestures, custom controls, forms or dynamic messages are present. Reduced-motion preferences are respected.
+- Shared future content styles do not establish accessibility by themselves. Real tables, images, forms or datasets require their own semantics, alternatives and behavior checks when introduced.
+
+## Tests performed on 6 December 2026
+
+Environment: macOS, Chromium-based in-app browser for visual and keyboard observation, Google Chrome 152 headless for repeatable checks, Node.js 24.9.0. Development tools: axe-core 4.14.1, Playwright 1.65.2, html-validate 11.26.0 and Lighthouse 13.7.0. Audits were local; no online validator, deployment or public hosting was used.
+
+| Check | Actual result |
+| --- | --- |
+| axe on all 12 pages, desktop and 320px mobile | 24 audits, 0 violations and 0 incomplete items; 32 passed rules per desktop page, 33 on the complete index. WCAG A/AA through 2.2 and best-practice tags enabled |
+| HTML validation on all 12 pages | 0 errors and 0 warnings with recommended validation rules |
+| Lighthouse accessibility | Homepage, the complete index, Example 1 and Example 6 scored 100/100; no failed audits or run warnings. Other examples share the shell and were checked with axe, not Lighthouse |
+| Native link destinations, fragments and CSS | All local destinations resolve under a repository-style subdirectory; no missing assets, failed requests or page-script errors detected |
+| Navigation assertions | Both chapter starting URLs, five correct sibling numbers, continuous 1–10 numbering, active chapter/example semantics, icon-only Home name/SVG treatment, noninteractive guide reference, every footer link and complete-index coverage pass |
+| Keyboard | Skip link focuses main; forward and reverse source-order navigation, solid visible outlines and minimum 44 × 44px standalone link targets pass on every page at the default desktop size |
+| Reflow | All pages at 1440, 768, 375 and 320 CSS pixels: no horizontal page overflow or detected clipped text |
+| 200% text enlargement | Root font increased to 200% at 320px on every page: no horizontal page overflow or detected clipping |
+| Custom text spacing | Line-height 1.5, paragraph spacing 2em, letter spacing .12em and word spacing .16em combined with 200% text at 320px: no detected overflow or clipping |
+| Preference emulation | Browser forced-colors and reduced-motion checks pass without detected layout overflow |
+| JavaScript disabled | Main content matches the enabled document on all pages. Each footer reaches the complete index, its Example 10 link opens that example, Home returns to the homepage, and the homepage CTA reaches Example 1 |
+| Production architecture | Plain HTML/CSS; no scripts, external resources, build step or production dependencies |
+
+The repeatable check was adapted from the existing suite to cover all pages and the new navigation hierarchy. A visual review found the chapter labels wrapped unnecessarily at 320px; their flex basis and horizontal padding were adjusted. The suite was rerun successfully after that change. Following approval, the complete index and footer links were added, all twelve pages were tested again, and Lighthouse was rerun on the four representative layouts.
+
+### Measured contrast
+
+Ratios use sRGB relative luminance and were calculated programmatically.
+
+| Foreground | Paper #f8f7f2 | White #ffffff | Tint #e8efeb |
+| --- | --- | --- | --- |
+| Navy #172e40 | 13.04:1 | 13.99:1 | 11.97:1 |
+| Secondary #465b66 | 6.64:1 | 7.12:1 | 6.10:1 |
+| Teal #215e62 | 6.89:1 | 7.39:1 | 6.33:1 |
+| Hover teal #143e42 | 10.89:1 | 11.68:1 | 10.00:1 |
+| Control border #637875 | 4.38:1 | 4.69:1 | 4.02:1 |
+
+All tested text combinations exceed 4.5:1; primary text exceeds 7:1. The white CTA label on teal is 7.39:1, and its hover state is 11.68:1. The Home icon and current-example border exceed the applicable 3:1 non-text requirement. The navy focus outline against white exceeds 3:1. Pale dividers are decorative rather than the sole means of identifying controls or states. Recheck new color combinations and all interactive states when styles change.
+
+### Visual and manual assessment
+
+- Visually inspected the homepage and both chapter shells, including first and last IMPORTXML examples, at desktop, tablet and narrow mobile sizes. Also inspected the index at desktop and 320px, verified its headings/lists in the accessibility tree, and checked the footer’s keyboard focus and return route from Example 10. Navigation stays centered, the same header hierarchy is retained, and content remains readable with no missing information or page-level horizontal scrolling.
+- Checked the mobile Home focus outline and skip-link activation through browser keyboard events. Activated the homepage CTA, chapter links, example links and Home. Forward and reverse keyboard order are also verified automatically on every page. Browser-bridge keyboard events are not physical keyboard or native assistive-technology testing.
+- Reviewed enlarged-text, custom-spacing and forced-colors screenshots. At the combined 320px/200%/custom-spacing stress setting, long words can break across lines and rows grow vertically; information remains present. These stress tests do not replace actual browser zoom.
+- Inspected browser accessibility trees and corresponding source: banner, named navigation landmarks, main, correctly named Home link, native example/chapter links and a single H1 are exposed. The decorative SVG does not appear as an extra image/control. Reading order follows the display order.
+- Reviewed Lighthouse manual items: focusable controls, focus order, focus management, traps, interactive affordances, offscreen content, landmarks and visual/source order. No custom-control labels or roles need assessment because there are no custom controls.
+- Read all copy linearly. Information does not depend on sound, sensory position, color alone, hover or animation. Navigation only changes context when activated.
+
+## Navigation concern addressed
+
+### Multiple ways to locate pages — WCAG 2.4.5
+
+The previously identified lack of a second navigation method has been addressed with the approved `all-examples.html` index and a quiet footer link in every document. The index links directly to Examples 1–10, grouped by chapter, independently of the chapter/example menus. No search, JavaScript or new example content was introduced.
+
+[W3C’s explanation of 2.4.5](https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html) identifies a site map alongside related-page navigation as a sufficient combination. The complete index supplies that additional route. Its links, footer availability, keyboard access and no-JavaScript operation were verified across all twelve pages. Keep this route complete as the site evolves. This addresses the known navigation issue; it is not a claim of full WCAG conformance.
+
+## Remaining testing limitations
+
+### Environment-dependent verification
+
+The following checks remain unverified:
+
+- Actual 200% and 400% browser zoom, including 400% in a 1280px-wide desktop window. A 320 CSS-pixel viewport is equivalent for the reflow dimension but is not an actual zoom session. Root-font enlargement also differs from native text-only zoom.
+- VoiceOver/Safari and preferably NVDA with Firefox or Chrome. Accessibility-tree inspection is not screen-reader interaction or speech-output testing.
+- Actual operating-system contrast themes, especially Windows Contrast themes and their focus states. Browser forced-colors emulation is additional evidence, not an OS-level test.
+- Physical keyboard/touch testing and browser engines beyond Chromium.
+- Independent review with disabled users or an accessibility specialist, where practical.
+
+Native computer control was unavailable in this session’s established environment: macOS had reported that Computer Use permission was not granted. The in-app browser and headless audits were usable. No native zoom or screen-reader test is claimed to have passed.
+
+Unused shared styles for tables, directories, breadcrumbs, images and forms have no corresponding example content yet. Their actual associations, labels, overflow, alternatives and interactions must be tested when real content is introduced. Automated overflow/clipping heuristics do not detect every possible overlap or readability issue.
+
+## Running the repeatable checks
+
+From the repository root, with compatible Node.js/npm and Google Chrome installed:
+
+```sh
+npm ci --prefix tools
+npm run check --prefix tools
+```
+
+The suite starts and stops a loopback server and serves the pages under `/preview-subdirectory/`. Optional screenshots and accessibility-tree dumps:
+
+```sh
+COMPANION_QA_OUTPUT=/tmp/companion-review npm run check --prefix tools
+```
+
+With the static preview running at port 8000:
+
+```sh
+npm run lighthouse --prefix tools
+```
+
+The Lighthouse command audits Home; use its executable with another page URL for example audits. Keep tools out of deployed page resources. Review every incomplete axe item and manual Lighthouse audit, and fix findings rather than suppressing rules. See README for preview and hosting instructions.
+
+## Manual verification procedures
+
+1. **Keyboard:** Load each page fresh. Tab to the skip link, confirm it is fully visible, then activate it and confirm main receives focus. Reload; tab and Shift+Tab through Home, chapters, examples and any content controls. Check visible, unobscured focus, logical order, minimum targets, Enter/Space behavior as appropriate and absence of traps. Confirm all links lead to real destinations.
+2. **Names and structure:** Inspect language, unique title, H1/heading outline, landmarks, link names and current states. Confirm Home is named and its SVG is hidden. With a native screen reader, read linearly, navigate by links/headings/landmarks and distinguish current chapter from current example. Confirm the guide placeholder is not presented as a link.
+3. **Zoom and reflow:** Test default and 200% text size. At a desktop window about 1280px wide at 100%, increase actual browser zoom to 400%. Check complete information, wrapping navigation, one-direction reading and operable targets. Also check 320px and landscape viewports. Restore default zoom afterward.
+4. **Text spacing:** Apply line-height 1.5, paragraph spacing 2em, letter spacing .12em and word spacing .16em. Inspect every page for clipping, overlap, fixed-height text and unusable controls. Test in combination with text enlargement.
+5. **Colors and preferences:** Measure actual text/background, control and focus combinations in every used state. Verify color-independent active cues, browser forced colors, actual OS contrast themes, custom colors and reduced-motion settings.
+6. **Content delivery and portability:** Disable JavaScript and reload. Read the original HTTP HTML to confirm all intended content and navigation are present. Test from a repository-style subdirectory; verify links, asset paths, direct example access and browser Back behavior.
+7. **Future components:** Check semantic table captions and header associations with a screen reader; label overflow regions and make them keyboard-operable only where needed. Verify image alternatives/captions. Associate form labels/instructions and accessible errors; announce meaningful dynamic statuses. Unusual scenario markup must retain equivalent accessible information and operation.
+8. **Navigation alternatives:** Verify that the eventual second method can locate every page independently, and remains available and understandable as content grows. Do not assume a process exception for otherwise independently accessible examples.
+
+## Regression checklist
+
+- [ ] Changes follow explicitly supplied example content/HTML requirements; no scenarios are invented.
+- [ ] The educational banner remains in each original HTML document.
+- [ ] Home is named, its SVG decorative, and all standalone targets are at least 44px where practical.
+- [ ] Chapter URLs, continuous numbering, correct five-example menus and current states are accurate.
+- [ ] Navigation stays centered, wraps without horizontal scrolling and remains keyboard-operable.
+- [ ] Skip navigation, focus order/visibility and unobscured targets pass in both keyboard directions.
+- [ ] Language, titles, semantic headings/landmarks, names and unique IDs remain correct.
+- [ ] Text and controls meet contrast requirements; state never depends on color alone.
+- [ ] Desktop/tablet/mobile, 200% text, actual 400% zoom and custom spacing preserve content and function.
+- [ ] Reduced motion, forced colors and native contrast themes remain usable.
+- [ ] Meaningful content remains in original readable HTML and works without JavaScript unless specifically authorized otherwise.
+- [ ] New images, tables, forms and dynamic messages have the required semantics and equivalent access.
+- [ ] axe, HTML validation and relevant regression checks pass; Lighthouse/manual items are reviewed.
+- [ ] Native screen-reader checks are performed where supported; unsupported checks are recorded honestly.
+- [ ] Every footer reaches the complete index, whose direct links remain complete, grouped correctly and functional without JavaScript.
+- [ ] Relative links work under a hosting subdirectory; no production dependency/build is introduced.
+- [ ] Documentation reflects actual tests, findings, limitations and navigation changes.
+
+Accessibility defects are functional bugs. Deliberate DOM inconsistencies or other future scraping challenges must preserve semantics, reading order, keyboard use, equivalent information and the shared interface.
