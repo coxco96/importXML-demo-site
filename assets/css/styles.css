@@ -220,7 +220,7 @@ li + li { margin-block-start: var(--space-2); }
 .directory-entry { padding-block: var(--space-5); border-block-end: var(--border-rule); }
 .directory-entry > :last-child { margin-block-end: 0; }
 figure { margin: var(--space-6) 0; }
-img { display: block; max-width: 100%; height: auto; }
+img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 4; object-fit: cover; object-position: center;}
 figcaption { margin-block-start: var(--space-3); }
 .breadcrumbs { margin-block: var(--space-5); font-size: var(--text-small); }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
@@ -291,3 +291,32 @@ input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; acc
 .cats-list { order: 4; }
 .horses-table { order: 5; }
 .horses-list { order: 6; }
+
+/* Shared content spacing for the informational IMPORTXML examples. */
+.content-sections > section + section { margin-block-start: var(--space-7); }
+.content-sections section > :last-child { margin-block-end: 0; }
+.breed-profile + .breed-profile { margin-block-start: var(--space-6); }
+.breed-profile p { margin-block-end: var(--space-2); }
+.breed-profile > :last-child { margin-block-end: 0; }
+.breed-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+}
+.breed-gallery h2 { grid-column: 1 / -1; margin-block-end: 0; }
+.breed-gallery figure { min-width: 0; margin: 0; }
+.breed-gallery img { width: 100%; }
+/* Example 8: div-based rows share the native tables' visual treatment. */
+#rescue-directory { min-width: 50rem; text-align: start; }
+#rescue-directory > [role="row"] {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 1fr;
+  border-block-end: var(--border-rule);
+}
+#rescue-directory > [role="row"] > div {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+#rescue-directory .table-header { background: var(--color-tint); font-weight: 700; }
+#rescue-directory .organization-name { font-weight: 700; }
+#rescue-directory .table-row:nth-child(odd) { background: var(--color-surface); }

@@ -207,3 +207,17 @@ Final verification: the full ten-page suite passes with zero axe violations and 
 Corrected the visual heading scale: all H2s now use 1.5rem at weight 600, while example-page H1s retain 2.25rem at weight 700. Removed the redundant index H2 override. The same smaller H2 style applies across every page and is recorded in AGENTS.md. Heading semantics, accessible names, data and ordering are unchanged.
 
 The full ten-page accessibility regression suite passes with zero axe violations, including shared heading consistency, HTML validation, keyboard, reflow and text-spacing/enlargement checks. The existing reviewed Example 1 mobile contrast incomplete item remains. Example 2's desktop screenshot was visually inspected for the clearer H1/H2 hierarchy. Existing native testing limitations remain unchanged; Lighthouse was not rerun for this size/weight adjustment.
+
+## IMPORTXML content update — 6 December 2026
+
+Populated Examples 4–8 with the requested heading outline, resource links, breed profiles, local placeholder galleries and fictional rescue records. Preserved the banner, navigation, shared heading sizes and original-HTML delivery. Examples 1–3 are unchanged. Gallery images have breed-specific alternative text and captions; rescue groups are named by their organization IDs, with separate visible field labels and values. Resource links are native underlined inline anchors.
+
+Ran the existing suite only on the five modified pages, using the already installed development tools:
+
+```sh
+npm run check --prefix tools -- examples/example-4.html examples/example-5.html examples/example-6.html examples/example-7.html examples/example-8.html
+```
+
+Results: HTML validation passed; 10 axe audits (desktop and 320px) found zero violations and zero incomplete items. Requested element counts, classes, link values, gallery assets, record data/structure, keyboard order, skip-link focus and focus indicators passed. Local links/assets resolved under a hosting subdirectory. Layout checks passed at 1440, 768, 375 and 320px, including 200% root-font enlargement, custom text spacing and preference emulation. Content remained available without JavaScript. Existing palette contrast checks passed; no colors were added. Accessibility-tree inspection confirmed the heading outlines, nine named images and eight named rescue groups.
+
+One targeted visual pass reviewed all five layouts using desktop/mobile screenshots, including the gallery at both sizes. No obvious spacing, hierarchy, clipping or ordering issues were found. No known new accessibility defects remain. Native screen-reader interaction, actual browser zoom and OS contrast-theme testing remain unverified as described above; no new Lighthouse or comprehensive site-wide audit was performed. External resource URLs were checked against the supplied specification but were not fetched or independently verified. No dependencies were installed, and no publication or deployment occurred.

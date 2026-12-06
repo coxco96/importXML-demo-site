@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Example 7 for the IMPORTXML chapter of the accompanying web scraping guide. Example content forthcoming.">
+    <meta name="description" content="Dog, cat and horse breed image galleries with placeholder images.">
     <title>Example 7 · IMPORTXML | Web scraping guide companion</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
@@ -19,10 +19,10 @@
 
       <nav class="home-navigation" aria-label="Site">
         <a class="home-link" href="../index.html" aria-label="Home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <jpg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="m3 10 9-7 9 7"></path>
             <path d="M5 9v12h5v-7h4v7h5V9"></path>
-          </svg>
+          </jpg>
         </a>
       </nav>
 
@@ -46,8 +46,71 @@
 
     <main id="main-content" class="site-container example-main" tabindex="-1">
       <h1>Example 7</h1>
-      <p>Example content forthcoming.</p>
-      <!-- Add only the content and HTML requirements explicitly requested for this example. -->
+      <div class="content-sections">
+        <section id="dogs" class="breed-gallery">
+          <h2>Dogs</h2>
+          <figure>
+            <img src="../assets/images/golden-retriever.jpg"
+                 alt="golden retriever"
+                 width="480" height="320">
+            <figcaption>Golden Retriever</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/dalmatian.jpg"
+                 alt="Dalmatian"
+                 width="480" height="320">
+            <figcaption>Dalmatian</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/siberian-husky.jpg"
+                 alt="Siberian Husky"
+                 width="480" height="320">
+            <figcaption>Siberian Husky</figcaption>
+          </figure>
+        </section>
+        <section id="cats" class="breed-gallery">
+          <h2>Cats</h2>
+          <figure>
+            <img src="../assets/images/siamese-cat.jpg"
+                 alt="Siamese cat"
+                 width="480" height="320">
+            <figcaption>Siamese</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/maine-coon.jpg"
+                 alt="Maine Coon"
+                 width="480" height="320">
+            <figcaption>Maine Coon</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/persian.jpg"
+                 alt="Persian cat"
+                 width="480" height="320">
+            <figcaption>Persian</figcaption>
+          </figure>
+        </section>
+        <section id="horses" class="breed-gallery">
+          <h2>Horses</h2>
+          <figure>
+            <img src="../assets/images/arabian.jpg"
+                 alt="Arabian horse"
+                 width="480" height="320">
+            <figcaption>Arabian</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/appaloosa.jpg"
+                 alt="Appaloosa horse"
+                 width="480" height="320">
+            <figcaption>Appaloosa</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/images/friesian.jpg"
+                 alt="Friesian horse"
+                 width="480" height="320">
+            <figcaption>Friesian</figcaption>
+          </figure>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">

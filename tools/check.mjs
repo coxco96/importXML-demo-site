@@ -41,6 +41,10 @@ async function findPages(directory) {
 }
 await findPages(root);
 assert.equal(pages.length, 10, 'Expected a homepage, a complete index and eight standalone example pages');
+// Optional relative filenames keep content-only revisions scoped to changed pages.
+const requestedPages = process.argv.slice(2).map(file => resolve(root, file));
+for (const file of requestedPages) assert(pages.includes(file), `Unknown HTML page: ${file}`);
+const selectedPages = requestedPages.length ? requestedPages : pages;
 
 // Serve under a prefix to catch accidental root-relative paths before hosting.
 const server = createServer(async (request, response) => {
@@ -96,7 +100,7 @@ async function checkLayout(page, label) {
 
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
-  for (const file of pages) {
+  for (const file of selectedPages) {
     const relative = file.slice(root.length + 1).split(sep).join('/');
     const url = new URL(relative, base).href;
     const source = await readFile(file, 'utf8');
@@ -184,8 +188,66 @@ try {
         const visualOrder = await page.locator('.breed-panel').evaluateAll(elements => elements.slice().sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(element=>element.className.split(' ')[1]));
         assert.deepEqual(visualOrder, ['dogs-table', 'dogs-list', 'cats-table', 'cats-list', 'horses-table', 'horses-list']);
         assert.equal(await page.locator('.breed-panel a, .breed-panel [tabindex]').count(), 0);
-      } else {
-        assert.equal(await page.locator('main p').innerText(), 'Example content forthcoming.');
+      } else if (number === 4) {
+        assert.deepEqual(await page.locator('main h2').allTextContents(), ['Dogs', 'Cats', 'Horses']);
+        assert.deepEqual(await page.locator('main h3').allTextContents(), ['Nutrition and feeding', 'Exercise and enrichment', 'Grooming and coat care', 'Indoor and outdoor environments', 'Play and stimulation', 'Social behavior', 'Pasture and grazing', 'Stable management', 'Exercise and training']);
+        assert.equal(await page.locator('main p').count(), 9);
+        assert(await page.locator('main h3').evaluateAll(elements => elements.every(element => element.nextElementSibling.tagName === 'P')));
+      } else if (number === 5) {
+        assert.deepEqual(await page.locator('main h2').allTextContents(), ['Dogs', 'Cats', 'Horses']);
+        assert.equal(await page.locator('main p').count(), 9);
+        assert.deepEqual(await page.locator('main a').evaluateAll(elements => elements.map(element => [element.textContent, element.getAttribute('href')])), [
+          ['American Kennel Club', 'https://www.akc.org/'],
+          ['The Kennel Club', 'https://www.thekennelclub.org.uk/'],
+          ['Dogs Trust', 'https://www.dogstrust.org.uk/'],
+          ['International Cat Care', 'https://icatcare.org/'],
+          ["Cat Fanciers' Association", 'https://cfa.org/'],
+          ['Cats Protection', 'https://www.cats.org.uk/'],
+          ['American Quarter Horse Association', 'https://www.aqha.com/'],
+          ['British Horse Society', 'https://www.bhs.org.uk/'],
+          ['World Horse Welfare', 'https://www.worldhorsewelfare.org/'],
+        ]);
+        assert.equal(await page.locator('main a *').count(), 0);
+      } else if (number === 6) {
+        assert.deepEqual(await page.locator('main h2').allTextContents(), ['Dogs', 'Cats', 'Horses']);
+        assert.deepEqual(await page.locator('.breed-profile h3').allTextContents(), ['Golden Retriever', 'Border Collie', 'Maine Coon', 'Siamese', 'Arabian', 'Thoroughbred']);
+        assert.equal(await page.locator('article.breed-profile').count(), 6);
+        assert.equal(await page.locator('main p').count(), 18);
+        for (const profile of await page.locator('.breed-profile').all()) {
+          assert.deepEqual(await profile.locator(':scope > p').evaluateAll(elements => elements.map(element => element.className)), ['description', 'origin', 'coat']);
+        }
+      } else if (number === 7) {
+        assert.equal(await page.locator('main img').count(), 9);
+        const sources = await page.locator('main img').evaluateAll(elements => elements.map(element => element.getAttribute('src')));
+        assert.equal(new Set(sources).size, 9);
+        for (const [id, names] of Object.entries({ dogs: ['Golden Retriever', 'Dalmatian', 'Siberian Husky'], cats: ['Siamese', 'Maine Coon', 'Persian'], horses: ['Arabian', 'Appaloosa', 'Friesian'] })) {
+          const section = page.locator(`main section#${id}`);
+          assert.equal(await section.locator(':scope > h2').innerText(), id[0].toUpperCase() + id.slice(1));
+          assert.equal(await section.locator(':scope > figure > img').count(), 3);
+          assert.deepEqual(await section.locator('figcaption').allTextContents(), names);
+          assert.deepEqual(await section.locator('img').evaluateAll(elements => elements.map(element => element.alt)), names.map(name => `Placeholder for ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} photograph`));
+          assert(await section.locator('img').evaluateAll(elements => elements.every(element => element.complete && element.naturalWidth > 0)));
+        }
+      } else if (number === 8) {
+        assert.equal(await page.locator('main table, main ul, main ol').count(), 0);
+        assert.equal(await page.locator('#rescue-directory > div.rescue-record').count(), 8);
+        const records = await page.locator('.rescue-record').evaluateAll(elements => elements.map(element => [...element.querySelectorAll('.organization-name, .animal-type, .location, .animals-in-care')].map(field => field.textContent.trim())));
+        assert.deepEqual(records, [
+          ['Willow Creek Dog Rescue', 'Dogs', 'Alderbrook', '24'],
+          ['Oak Valley Cat Sanctuary', 'Cats', 'Westfield', '38'],
+          ['Silver Meadow Horse Rescue', 'Horses', 'Pine Ridge', '12'],
+          ['Maple Lane Dog Haven', 'Dogs', 'Brookhaven', '17'],
+          ['Fernwood Cat Rescue', 'Cats', 'Northwood', '29'],
+          ['Cedar Hill Equine Sanctuary', 'Horses', 'Millbrook', '8'],
+          ['Bluebell Animal Rescue', 'Dogs and cats', 'Rosewood', '42'],
+          ['Evergreen Animal Sanctuary', 'Dogs, cats and horses', 'Greenfield', '31'],
+        ]);
+        for (const record of await page.locator('.rescue-record').all()) {
+          assert.equal(await record.getAttribute('role'), 'group');
+          assert.equal(await record.getAttribute('aria-labelledby'), await record.locator('.organization-name').getAttribute('id'));
+          assert.deepEqual(await record.locator(':scope > div > span').allTextContents(), ['Animal type:', 'Location:', 'Animals in care:']);
+          assert(await record.evaluate(element => element.tagName === 'DIV' && element.children.length === 4 && [...element.children].every(child => child.tagName === 'DIV') && [...element.children].slice(1).every(child => child.children.length === 2 && child.children[0].tagName === 'SPAN' && child.children[1].tagName === 'DIV')));
+        }
       }
       const examples = page.getByRole('navigation', { name: `${chapter} examples`, exact: true });
       const start = number <= 3 ? 1 : 4;
@@ -223,7 +285,9 @@ try {
     }
 
     // Verify destinations and dependencies without assuming a production origin.
-    for (const target of await page.locator('a[href], link[href], img[src], script[src]').evaluateAll(elements => elements.map(element => element.getAttribute('href') || element.getAttribute('src')))) {
+    for (const [tag, target] of await page.locator('a[href], link[href], img[src], script[src]').evaluateAll(elements => elements.map(element => [element.tagName, element.getAttribute('href') || element.getAttribute('src')]))) {
+      // Supplied resource-directory links are checked structurally, never fetched.
+      if (tag === 'A' && /^https:\/\//.test(target)) continue;
       assert(!target.startsWith('/') && !/^https?:/.test(target), `${relative}: non-relative resource ${target}`);
       const destination = new URL(target, url);
       const response = await page.request.get(destination.href);
@@ -262,6 +326,7 @@ try {
     } else if (isIndex) expectedOrder.push(...Array.from({ length: 8 }, (_, index) => `Example ${index + 1}`));
     else expectedOrder.push('Click here to begin');
     if (number === 1) expectedOrder.push('Dog breeds.');
+    if (number === 5) expectedOrder.push(...await page.locator('main a').allTextContents());
     expectedOrder.push('All examples');
     const order = [];
     for (let index = 0; index < expectedOrder.length; index++) {
@@ -270,7 +335,9 @@ try {
       order.push(await focusedName(page));
       assert.equal(await focused.evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
       const bounds = await focused.boundingBox();
-      assert(bounds.width >= 44 && bounds.height >= 44, 'Standalone link target below 44px');
+      // Resource links embedded in sentences use the WCAG inline-target exception.
+      const isInlineLink = await focused.evaluate(element => element.matches('main p a'));
+      if (!isInlineLink) assert(bounds.width >= 44 && bounds.height >= 44, 'Standalone link target below 44px');
     }
     assert.deepEqual(order, expectedOrder);
     for (const name of expectedOrder.slice(0, -1).reverse()) {
@@ -336,7 +403,7 @@ try {
     console.log(`PASS ${relative}: HTML, axe (${audit.passes.length} passed rules), links, keyboard, 4 viewport widths, text size/spacing, preference emulation, no-JS and subdirectory hosting`);
   }
 
-  assert.equal(exampleHeadingStyles.size, 1, 'Examples 1–3 must share the default H2 style');
+  if (exampleHeadingStyles.size) assert.equal(exampleHeadingStyles.size, 1, 'Examples 1–3 must share the default H2 style');
 
   // Explicit token pairs, including secondary text and interactive states.
   const css = await readFile(join(root, 'assets/css/styles.css'), 'utf8');
