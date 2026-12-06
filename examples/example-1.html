@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A simple dog breed table for Example 1 in the IMPORTHTML chapter of the accompanying web scraping guide.">
+    <meta name="description" content="Dog, horse and cat breed tables for Example 1 in the IMPORTHTML chapter of the accompanying web scraping guide.">
     <title>Example 1 · IMPORTHTML | Web scraping guide companion</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
@@ -47,7 +47,7 @@
       <p id="dog-breeds-scroll-hint" class="metadata">On smaller screens, scroll horizontally to view all four columns.</p>
       <section class="table-scroll" aria-labelledby="dog-breeds-heading" aria-describedby="dog-breeds-scroll-hint" tabindex="0">
         <h2 id="dog-breeds-heading">Dog breeds.</h2>
-        <table class="dog-breeds-table" aria-labelledby="dog-breeds-heading">
+        <table class="dog-breeds-table breed-data-table" aria-labelledby="dog-breeds-heading">
           <thead>
             <tr>
               <th scope="col">Dog breed</th>
@@ -116,6 +116,160 @@
               <td>45–70</td>
               <td>Short, smooth</td>
               <td>Croatia</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <p id="horse-breeds-scroll-hint" class="metadata">On smaller screens, scroll horizontally to view all four columns.</p>
+      <section class="table-scroll" aria-labelledby="horse-breeds-heading" aria-describedby="horse-breeds-scroll-hint" tabindex="0">
+        <h2 id="horse-breeds-heading">Horse breeds.</h2>
+        <table class="breed-data-table" aria-labelledby="horse-breeds-heading">
+          <thead>
+            <tr>
+              <th scope="col">Horse breed</th>
+              <th scope="col">Typical weight range (lbs)</th>
+              <th scope="col">Coat type</th>
+              <th scope="col">Country of origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Arabian</th>
+              <td>800–1,000</td>
+              <td>Short, fine</td>
+              <td>Saudi Arabia</td>
+            </tr>
+            <tr>
+              <th scope="row">Thoroughbred</th>
+              <td>1,000–1,200</td>
+              <td>Short, smooth</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">American Quarter Horse</th>
+              <td>950–1,200</td>
+              <td>Short, smooth</td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <th scope="row">Morgan</th>
+              <td>900–1,100</td>
+              <td>Short, dense</td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <th scope="row">Appaloosa</th>
+              <td>950–1,200</td>
+              <td>Short, often spotted</td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <th scope="row">Friesian</th>
+              <td>1,200–1,400</td>
+              <td>Short, with feathered legs</td>
+              <td>Netherlands</td>
+            </tr>
+            <tr>
+              <th scope="row">Clydesdale</th>
+              <td>1,600–2,200</td>
+              <td>Short, with feathered legs</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Shetland Pony</th>
+              <td>400–450</td>
+              <td>Thick, double in winter</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Haflinger</th>
+              <td>800–1,300</td>
+              <td>Short, with a light mane and tail</td>
+              <td>Austria</td>
+            </tr>
+            <tr>
+              <th scope="row">Percheron</th>
+              <td>1,800–2,600</td>
+              <td>Short, dense</td>
+              <td>France</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <p id="cat-breeds-scroll-hint" class="metadata">On smaller screens, scroll horizontally to view all four columns.</p>
+      <section class="table-scroll" aria-labelledby="cat-breeds-heading" aria-describedby="cat-breeds-scroll-hint" tabindex="0">
+        <h2 id="cat-breeds-heading">Cat breeds.</h2>
+        <table class="breed-data-table" aria-labelledby="cat-breeds-heading">
+          <thead>
+            <tr>
+              <th scope="col">Cat breed</th>
+              <th scope="col">Typical weight range (lbs)</th>
+              <th scope="col">Coat type</th>
+              <th scope="col">Country of origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Maine Coon</th>
+              <td>8–18</td>
+              <td>Long, dense</td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <th scope="row">Siamese</th>
+              <td>6–14</td>
+              <td>Short, fine</td>
+              <td>Thailand</td>
+            </tr>
+            <tr>
+              <th scope="row">Persian</th>
+              <td>7–12</td>
+              <td>Long, dense</td>
+              <td>Iran</td>
+            </tr>
+            <tr>
+              <th scope="row">Ragdoll</th>
+              <td>10–20</td>
+              <td>Semi-long, silky</td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <th scope="row">British Shorthair</th>
+              <td>7–17</td>
+              <td>Short, dense</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Russian Blue</th>
+              <td>7–12</td>
+              <td>Short, double</td>
+              <td>Russia</td>
+            </tr>
+            <tr>
+              <th scope="row">Norwegian Forest Cat</th>
+              <td>8–18</td>
+              <td>Long, double</td>
+              <td>Norway</td>
+            </tr>
+            <tr>
+              <th scope="row">Turkish Angora</th>
+              <td>5–10</td>
+              <td>Semi-long, silky</td>
+              <td>Türkiye</td>
+            </tr>
+            <tr>
+              <th scope="row">Egyptian Mau</th>
+              <td>6–14</td>
+              <td>Short, spotted</td>
+              <td>Egypt</td>
+            </tr>
+            <tr>
+              <th scope="row">Bengal</th>
+              <td>8–15</td>
+              <td>Short, dense</td>
+              <td>United States</td>
             </tr>
           </tbody>
         </table>

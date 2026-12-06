@@ -234,9 +234,9 @@ th, td { text-align: start; padding: var(--space-3) var(--space-4); border-block
 th { font-weight: 700; }
 thead { background: var(--color-tint); }
 /* Example 1: retain a conventional table and contain its two-dimensional overflow. */
-.dog-breeds-table { min-width: 50rem; margin-inline: auto; }
-.dog-breeds-table th, .dog-breeds-table td { text-align: start; }
-.dog-breeds-table tbody tr:nth-child(even) { background: var(--color-surface); }
+.breed-data-table { min-width: 50rem; margin-inline: auto; }
+.breed-data-table th, .breed-data-table td { text-align: start; }
+.breed-data-table tbody tr:nth-child(even) { background: var(--color-surface); }
 /* Native controls remain native; add visible labels and real behavior before use. */
 button, input, select, textarea { font: inherit; }
 button, .button {
