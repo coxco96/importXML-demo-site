@@ -2,7 +2,7 @@
 
 ## Standard and scope
 
-**WCAG 2.2 Level AA is a non-negotiable project requirement.** This review covers the homepage, the complete example index, Examples 1–10 and their shared stylesheet. Preserve and improve accessibility in every revision. This record reports actual evidence and remaining concerns; it does **not** claim complete WCAG conformance.
+**WCAG 2.2 Level AA is a non-negotiable project requirement.** This review covers the homepage, the complete example index, Examples 1–8 and their shared stylesheet. Preserve and improve accessibility in every revision. This record reports actual evidence and remaining concerns; it does **not** claim complete WCAG conformance.
 
 References: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the [WAI quick reference](https://www.w3.org/WAI/WCAG22/quickref/). A clean automated report cannot establish conformance.
 
@@ -25,7 +25,7 @@ References: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the [WAI quick referen
 - Example 1 contains one native table captioned “Dog breeds.”, with four scoped column headers and ten breed-name row headers. Data stays as plain text in the original HTML. A labelled native section provides horizontal overflow, a visible scrolling hint, keyboard focus and a clear outline. Its one permanent tab stop avoids depending on JavaScript to enable keyboard scrolling at smaller widths. Scoped styles left-align the headers and breed names and add subtle alternating paper/white rows.
 - Shared future content styles do not establish accessibility by themselves. Real tables, images, forms or datasets require their own semantics, alternatives and behavior checks when introduced.
 
-## Tests performed on 6 December 2026
+## Earlier foundation tests performed on 6 December 2026
 
 Environment: macOS, Chromium-based in-app browser for visual and keyboard observation, Google Chrome 152 headless for repeatable checks, Node.js 24.9.0. Development tools: axe-core 4.14.1, Playwright 1.65.2, html-validate 11.26.0 and Lighthouse 13.7.0. Audits were local; no online validator, deployment or public hosting was used.
 
@@ -165,3 +165,18 @@ Accessibility defects are functional bugs. Deliberate DOM inconsistencies or oth
 Example 2 now presents the same ten breed records as one native unordered list in main, with one plain-text item per breed containing all four supplied fields. No nested lists, table, scripts or scraping instructions were added. Existing navigation lists remain unchanged. The approximation note follows the content list.
 
 The complete regression suite was rerun: HTML validation, desktop/mobile axe checks, exact list-data assertions, keyboard navigation, four viewport widths, enlarged text/custom spacing, preference emulation, no-JavaScript content and subdirectory hosting pass. The previously documented Example 1 mobile contrast review remains applicable. Desktop and 320px screenshots of Example 2 were visually inspected; list items wrap naturally without horizontal page overflow. Native screen-reader, actual browser zoom and OS contrast testing remain unverified as documented above. Lighthouse was not rerun for this list-only revision.
+
+
+## Current Example 3 and chapter revision — 6 December 2026
+
+The site now has ten documents: Home, the complete index, IMPORTHTML Examples 1–3 and IMPORTXML Examples 4–8. The previous five IMPORTXML placeholders were renumbered from 6–10 to 4–8. The unused IMPORTHTML placeholders were removed; old Example 9/10 files no longer exist. All chapter links and index entries were updated. Earlier numbered test records above are historical snapshots.
+
+Example 3 contains three native, captioned, two-column tables, each with one column-header row and five breed row headers, plus three native five-item breed-name lists. Lifespans are explicitly labelled illustrative averages. DOM table order is horses, cats, dogs; DOM content-list order is cats, dogs, horses. CSS flex `order` displays dogs table/list, cats table/list, then horses table/list at all viewport widths. The requested introductory paragraph explains the differing source and visual orders.
+
+These are six independent, explicitly named sections. No section depends on a preceding section, no table rows or list items are rearranged, and there are no interactive elements inside reordered sections. Both the source sequence and displayed sequence preserve meaning; keyboard navigation outside those sections is unaffected. This is the intentional, scoped exception to matching visual/source order, consistent with WCAG 1.3.2's treatment of independent content: https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html . Do not generalize this pattern to dependent instructions, form controls or meaningful sequences.
+
+The updated full regression suite passed on all ten pages: HTML validation, desktop/mobile axe (20 audits; zero violations), keyboard order, four viewport widths, enlarged text and text spacing, preference emulation, original-HTML/no-JavaScript availability, links and repository-subdirectory hosting. Example 3 checks verify all three tables' dimensions/headers, three five-item lists, differing DOM/visual order and absence of reordered interactive controls. The existing Example 1 mobile contrast incomplete item remains documented and reviewed; no new incomplete item appeared on Example 3. Stale assertions for the editor's existing simplified Example 2 and removed Example 1 note were corrected without restoring old content. A trailing whitespace-only line in Example 2 was removed for HTML validation.
+
+Desktop and 320px screenshots were visually inspected: all sections appear in the intended visual order, tables retain semantics, text wraps, and there is no horizontal page overflow. The original source remains understandable as six independent sections. Native screen-reader, actual zoom and OS high-contrast limitations listed above remain unverified; automated checks do not prove full conformance.
+
+Lighthouse accessibility for the final Example 3 page: 100/100, zero failed audits.

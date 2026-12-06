@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Example 3 for the IMPORTHTML chapter of the accompanying web scraping guide. Example content forthcoming.">
+    <meta name="description" content="Example 3 for the IMPORTHTML chapter of the accompanying web scraping guide. Three breed lifespan tables and three breed lists with a visual order different from their HTML source.">
     <title>Example 3 · IMPORTHTML | Web scraping guide companion</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
@@ -29,7 +29,7 @@
       <nav class="chapter-navigation navigation-row" aria-label="Chapters">
         <ul>
           <li><a href="example-1.html" aria-current="true">IMPORTHTML</a></li>
-          <li><a href="example-6.html">IMPORTXML</a></li>
+          <li><a href="example-4.html">IMPORTXML</a></li>
         </ul>
       </nav>
 
@@ -38,16 +38,98 @@
           <li><a href="example-1.html">Example 1</a></li>
           <li><a href="example-2.html">Example 2</a></li>
           <li><a href="example-3.html" aria-current="page">Example 3</a></li>
-          <li><a href="example-4.html">Example 4</a></li>
-          <li><a href="example-5.html">Example 5</a></li>
         </ul>
       </nav>
     </header>
 
     <main id="main-content" class="site-container example-main" tabindex="-1">
       <h1>Example 3</h1>
-      <p>Example content forthcoming.</p>
-      <!-- Add only the content and HTML requirements explicitly requested for this example. -->
+      <p class="prose">The tables and lists below appear in a different order from their HTML source, as can happen on real websites.</p>
+      <div class="reordered-breeds">
+        <section class="breed-panel cats-list" aria-labelledby="cats-list-heading">
+          <h2 id="cats-list-heading">Cats: breed names</h2>
+          <ul>
+            <li>Siamese</li>
+            <li>Persian</li>
+            <li>Maine Coon</li>
+            <li>Ragdoll</li>
+            <li>British Shorthair</li>
+          </ul>
+        </section>
+
+        <section class="breed-panel horses-table" aria-labelledby="horses-table-heading">
+          <h2 id="horses-table-heading">Horses: average lifespans</h2>
+          <table>
+            <caption>Horses — breed lifespans</caption>
+            <thead>
+              <tr><th scope="col">Breed</th><th scope="col">Average Lifespan</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Arabian</th><td>28 years</td></tr>
+              <tr><th scope="row">Thoroughbred</th><td>26 years</td></tr>
+              <tr><th scope="row">Quarter Horse</th><td>30 years</td></tr>
+              <tr><th scope="row">Morgan</th><td>27 years</td></tr>
+              <tr><th scope="row">Appaloosa</th><td>28 years</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="breed-panel dogs-list" aria-labelledby="dogs-list-heading">
+          <h2 id="dogs-list-heading">Dogs: breed names</h2>
+          <ul>
+            <li>Golden Retriever</li>
+            <li>Labrador Retriever</li>
+            <li>Beagle</li>
+            <li>Border Collie</li>
+            <li>Pug</li>
+          </ul>
+        </section>
+
+        <section class="breed-panel cats-table" aria-labelledby="cats-table-heading">
+          <h2 id="cats-table-heading">Cats: average lifespans</h2>
+          <table>
+            <caption>Cats — breed lifespans</caption>
+            <thead>
+              <tr><th scope="col">Breed</th><th scope="col">Average Lifespan</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Siamese</th><td>16 years</td></tr>
+              <tr><th scope="row">Persian</th><td>14 years</td></tr>
+              <tr><th scope="row">Maine Coon</th><td>12 years</td></tr>
+              <tr><th scope="row">Ragdoll</th><td>15 years</td></tr>
+              <tr><th scope="row">British Shorthair</th><td>15 years</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="breed-panel horses-list" aria-labelledby="horses-list-heading">
+          <h2 id="horses-list-heading">Horses: breed names</h2>
+          <ul>
+            <li>Arabian</li>
+            <li>Thoroughbred</li>
+            <li>Quarter Horse</li>
+            <li>Morgan</li>
+            <li>Appaloosa</li>
+          </ul>
+        </section>
+
+        <section class="breed-panel dogs-table" aria-labelledby="dogs-table-heading">
+          <h2 id="dogs-table-heading">Dogs: average lifespans</h2>
+          <table>
+            <caption>Dogs — breed lifespans</caption>
+            <thead>
+              <tr><th scope="col">Breed</th><th scope="col">Average Lifespan</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Golden Retriever</th><td>12 years</td></tr>
+              <tr><th scope="row">Labrador Retriever</th><td>12 years</td></tr>
+              <tr><th scope="row">Beagle</th><td>14 years</td></tr>
+              <tr><th scope="row">Border Collie</th><td>14 years</td></tr>
+              <tr><th scope="row">Pug</th><td>14 years</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">

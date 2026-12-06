@@ -39,7 +39,7 @@ async function findPages(directory) {
   }
 }
 await findPages(root);
-assert.equal(pages.length, 12, 'Expected a homepage, a complete index and ten standalone example pages');
+assert.equal(pages.length, 10, 'Expected a homepage, a complete index and eight standalone example pages');
 
 // Serve under a prefix to catch accidental root-relative paths before hosting.
 const server = createServer(async (request, response) => {
@@ -116,7 +116,7 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     const match = relative.match(/^examples\/example-(\d+)\.html$/);
     const number = match ? Number(match[1]) : null;
-    const chapter = number ? (number <= 5 ? 'IMPORTHTML' : 'IMPORTXML') : null;
+    const chapter = number ? (number <= 3 ? 'IMPORTHTML' : 'IMPORTXML') : null;
     const isIndex = relative === 'all-examples.html';
     assert(number || isIndex || relative === 'index.html', `Unexpected page ${relative}`);
     const homeLink = page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Home', exact: true });
@@ -126,7 +126,7 @@ try {
     assert.equal(await homeLink.getAttribute('aria-current'), relative === 'index.html' ? 'page' : null);
     const chapters = page.getByRole('navigation', { name: 'Chapters', exact: true });
     assert.deepEqual(await chapters.getByRole('link').allTextContents(), ['IMPORTHTML', 'IMPORTXML']);
-    for (const [label, first] of [['IMPORTHTML', 1], ['IMPORTXML', 6]]) {
+    for (const [label, first] of [['IMPORTHTML', 1], ['IMPORTXML', 4]]) {
       const link = chapters.getByRole('link', { name: label, exact: true });
       assert.equal(await link.getAttribute('aria-current'), label === chapter ? 'true' : null);
       const href = await link.getAttribute('href');
@@ -147,25 +147,39 @@ try {
         const rows = await page.locator('tbody tr').evaluateAll(elements => elements.map(row => [...row.children].map(cell => cell.textContent)));
         assert.deepEqual(rows, dogBreedRows);
         assert(await page.locator('table tr').evaluateAll(rows => rows.every(row => row.children.length === 4)));
-        assert.equal(await page.locator('main p').last().innerText(), 'Weight ranges are approximate; breed origins are simplified.');
         assert.equal(await page.getByRole('region', { name: 'Dog breeds.', exact: true }).getAttribute('tabindex'), '0');
       } else if (number === 2) {
         assert.equal(await page.locator('main ul').count(), 1);
         assert.equal(await page.locator('main ul > li').count(), 10);
         assert.equal(await page.locator('main table, main ul ul, main ul ol').count(), 0);
-        assert.deepEqual(await page.locator('main ul > li').allTextContents(), dogBreedRows.map(([breed, weight, coat, country]) => `${breed} — Typical weight range (lbs): ${weight}; Coat type: ${coat}; Country of origin: ${country}.`));
+        assert.deepEqual(await page.locator('main ul > li').allTextContents(), ['Golden Retriever', 'Labrador Retriever', 'Beagle', 'Border Collie', 'Siberian Husky', 'Dachshund', 'Pug', 'Boxer', 'Australian Cattle Dog', 'Dalmatian']);
+      } else if (number === 3) {
+        assert.equal(await page.locator('main table').count(), 3);
+        assert.equal(await page.locator('main ul').count(), 3);
+        for (const table of await page.locator('main table').all()) {
+          assert.equal(await table.locator('thead tr').count(), 1);
+          assert.equal(await table.locator('thead th[scope="col"]').count(), 2);
+          assert.equal(await table.locator('tbody tr').count(), 5);
+          assert.equal(await table.locator('tbody th[scope="row"]').count(), 5);
+        }
+        for (const list of await page.locator('main ul').all()) assert.equal(await list.locator('li').count(), 5);
+        const sourceOrder = await page.locator('.breed-panel').evaluateAll(elements => elements.map(element => element.className.split(' ')[1]));
+        assert.deepEqual(sourceOrder, ['cats-list', 'horses-table', 'dogs-list', 'cats-table', 'horses-list', 'dogs-table']);
+        const visualOrder = await page.locator('.breed-panel').evaluateAll(elements => elements.slice().sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(element=>element.className.split(' ')[1]));
+        assert.deepEqual(visualOrder, ['dogs-table', 'dogs-list', 'cats-table', 'cats-list', 'horses-table', 'horses-list']);
+        assert.equal(await page.locator('.breed-panel a, .breed-panel [tabindex]').count(), 0);
       } else {
         assert.equal(await page.locator('main p').innerText(), 'Example content forthcoming.');
       }
       const examples = page.getByRole('navigation', { name: `${chapter} examples`, exact: true });
-      const start = number <= 5 ? 1 : 6;
-      assert.deepEqual(await examples.getByRole('link').allTextContents(), Array.from({ length: 5 }, (_, i) => `Example ${start + i}`));
+      const start = number <= 3 ? 1 : 4;
+      assert.deepEqual(await examples.getByRole('link').allTextContents(), Array.from({ length: number <= 3 ? 3 : 5 }, (_, i) => `Example ${start + i}`));
       assert.equal(await examples.locator('[aria-current="page"]').innerText(), `Example ${number}`);
       assert.equal(await examples.locator('[aria-current="page"]').count(), 1);
     } else if (isIndex) {
       assert.equal(await page.locator('nav').count(), 2);
       assert.equal(await page.locator('h1').innerText(), 'All examples');
-      assert.deepEqual(await page.locator('main a').allTextContents(), Array.from({ length: 10 }, (_, i) => `Example ${i + 1}`));
+      assert.deepEqual(await page.locator('main a').allTextContents(), Array.from({ length: 8 }, (_, i) => `Example ${i + 1}`));
       assert.deepEqual(await page.locator('main h2').allTextContents(), ['IMPORTHTML', 'IMPORTXML']);
     } else {
       assert.equal(await page.locator('nav').count(), 2);
@@ -220,9 +234,9 @@ try {
     await page.goto(url);
     const expectedOrder = ['Skip to main content', 'Home', 'IMPORTHTML', 'IMPORTXML'];
     if (number) {
-      const start = number <= 5 ? 1 : 6;
-      expectedOrder.push(...Array.from({ length: 5 }, (_, index) => `Example ${start + index}`));
-    } else if (isIndex) expectedOrder.push(...Array.from({ length: 10 }, (_, index) => `Example ${index + 1}`));
+      const start = number <= 3 ? 1 : 4;
+      expectedOrder.push(...Array.from({ length: number <= 3 ? 3 : 5 }, (_, index) => `Example ${start + index}`));
+    } else if (isIndex) expectedOrder.push(...Array.from({ length: 8 }, (_, index) => `Example ${index + 1}`));
     else expectedOrder.push('Click here to begin');
     if (number === 1) expectedOrder.push('Dog breeds.');
     expectedOrder.push('All examples');
@@ -285,9 +299,9 @@ try {
     assert.equal(await staticPage.locator('main').innerText(), await page.locator('main').innerText());
     await staticPage.getByRole('contentinfo').getByRole('link', { name: 'All examples', exact: true }).click();
     assert.equal(await staticPage.locator('h1').innerText(), 'All examples');
-    assert.equal(await staticPage.locator('main a').count(), 10);
-    await staticPage.locator('main').getByRole('link', { name: 'Example 10', exact: true }).click();
-    assert.equal(await staticPage.locator('h1').innerText(), 'Example 10');
+    assert.equal(await staticPage.locator('main a').count(), 8);
+    await staticPage.locator('main').getByRole('link', { name: 'Example 8', exact: true }).click();
+    assert.equal(await staticPage.locator('h1').innerText(), 'Example 8');
     await staticPage.getByRole('link', { name: 'Home', exact: true }).click();
     assert.equal(await staticPage.locator('h1').innerText(), 'Welcome to the web scraping tutorial');
     if (relative === 'index.html') {

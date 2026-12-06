@@ -1,6 +1,6 @@
 # Web scraping guide companion
 
-A minimal companion website for an external guide to Google Sheets’ **IMPORTHTML** and **IMPORTXML** functions. The homepage leads to ten standalone example pages. Example 1 contains the supplied dog breed table; Example 2 presents the same information as one native unordered list; Examples 3–10 retain “Example content forthcoming.” Additional content and HTML requirements will be supplied individually.
+A minimal companion website for an external guide to Google Sheets’ **IMPORTHTML** and **IMPORTXML** functions. The homepage leads to eight standalone example pages. Example 1 contains the supplied dog breed table; Example 2 presents the same information as one native unordered list; Example 3 contains three independently reordered tables and three lists; Examples 4–8 retain “Example content forthcoming.” Additional content and HTML requirements will be supplied individually.
 
 ## Structure and navigation
 
@@ -8,15 +8,13 @@ A minimal companion website for an external guide to Google Sheets’ **IMPORTHT
 index.html                 Centered introduction and link to Example 1
 all-examples.html          Minimal complete index, grouped by chapter
 examples/example-1.html    IMPORTHTML, Example 1: dog breed table
-examples/example-2.html    IMPORTHTML, Example 2
-examples/example-3.html    IMPORTHTML, Example 3
-examples/example-4.html    IMPORTHTML, Example 4
-examples/example-5.html    IMPORTHTML, Example 5
+examples/example-2.html    IMPORTHTML, Example 2: breed list
+examples/example-3.html    IMPORTHTML, Example 3: reordered tables and lists
+examples/example-4.html    IMPORTXML, Example 4
+examples/example-5.html    IMPORTXML, Example 5
 examples/example-6.html    IMPORTXML, Example 6
 examples/example-7.html    IMPORTXML, Example 7
 examples/example-8.html    IMPORTXML, Example 8
-examples/example-9.html    IMPORTXML, Example 9
-examples/example-10.html   IMPORTXML, Example 10
 assets/css/styles.css      Shared design tokens, navigation and content styles
 README.md                  Preview, authoring and hosting guidance
 ACCESSIBILITY.md           Actual test results, limitations and regression checklist
@@ -24,7 +22,7 @@ AGENTS.md                  Persistent project requirements for Codex
 tools/                     Optional development-only accessibility checks
 ```
 
-Every page contains its own educational banner, icon-only Home link, chapter navigation, main content and quiet “All examples” footer link in the original HTML. Chapter links lead to Example 1 (IMPORTHTML) and Example 6 (IMPORTXML). Example pages also show their chapter’s five numbered examples. Numbers continue across chapters: **1–5**, then **6–10**. The homepage and complete index have no active chapter or example navigation. The footer leads to `all-examples.html`, which links directly to all ten examples and provides a second navigation method alongside the chapter menus. Its footer link is marked current on the index itself.
+Every page contains its own educational banner, icon-only Home link, chapter navigation, main content and quiet “All examples” footer link in the original HTML. Chapter links lead to Example 1 (IMPORTHTML) and Example 4 (IMPORTXML). Example pages also show their chapter’s three or five numbered examples. Numbers continue across chapters: **1–3**, then **4–8**. The homepage and complete index have no active chapter or example navigation. The footer leads to `all-examples.html`, which links directly to all eight examples and provides a second navigation method alongside the chapter menus. Its footer link is marked current on the index itself.
 
 All navigation uses native links. `aria-current="page"` marks Home on the homepage or the current example in the secondary navigation. `aria-current="true"` identifies the current chapter without incorrectly claiming its first example is the current page. Chapter links are styled like tabs but are not ARIA tab widgets. The Home link has `aria-label="Home"`; its inline SVG is decorative and hidden from assistive technology.
 
@@ -55,7 +53,7 @@ The prominent “Click here to begin” link already leads to `examples/example-
 5. Use relative URLs. Examples link to `../index.html` and `../assets/css/styles.css`; sibling examples use `example-N.html`. Never hardcode an origin or use root-relative local paths.
 6. Run the checks and complete the manual procedures in `ACCESSIBILITY.md`. Update the review with actual findings and testing limits. If the site’s page count or navigation is deliberately changed later, update the regression expectations as part of that requested change.
 
-Headers are duplicated intentionally to preserve original-HTML navigation. When changing shared navigation or banner wording, edit all twelve documents consistently. There is no runtime component loader, template engine or generation step.
+Headers are duplicated intentionally to preserve original-HTML navigation. When changing shared navigation or banner wording, edit all ten documents consistently. There is no runtime component loader, template engine or generation step.
 
 ## Shared visual styles
 
@@ -89,7 +87,7 @@ npm ci --prefix tools
 npm run check --prefix tools
 ```
 
-The suite discovers all twelve HTML pages, serves them under a repository-style subdirectory, validates HTML, runs axe at desktop/mobile widths, checks links/assets and navigation/current states, complete-index coverage, exact Example 1 table data/header associations, keyboard focus and targets, responsive layout, text enlargement/spacing, preference emulation and no-JavaScript navigation. It also verifies color-token contrast. It starts and stops its own loopback server; no preview server is needed for this command. Chrome is used through Playwright’s installed-Chrome channel, so no browser download is required.
+The suite discovers all ten HTML pages, serves them under a repository-style subdirectory, validates HTML, runs axe at desktop/mobile widths, checks links/assets and navigation/current states, complete-index coverage, exact Example 1 table data/header associations, keyboard focus and targets, responsive layout, text enlargement/spacing, preference emulation and no-JavaScript navigation. It also verifies color-token contrast. It starts and stops its own loopback server; no preview server is needed for this command. Chrome is used through Playwright’s installed-Chrome channel, so no browser download is required.
 
 Optional screenshots and accessibility-tree dumps:
 
@@ -112,3 +110,10 @@ Deployable files are `index.html`, `all-examples.html`, `examples/` and `assets/
 Relative paths support a GitHub Pages repository subdirectory and other static hosts. An editor can later select a branch/root for GitHub Pages or upload the same directory structure to another provider. No deployment workflow or domain-specific configuration is required. Serve HTML/CSS as UTF-8 with standard MIME types.
 
 No publishing, deployment, GitHub Pages configuration, repository visibility changes or remote pushes are authorized for this revision.
+
+
+### Example 3 source and visual order
+
+Example 3's six independent sections intentionally differ in source and CSS display order. In HTML, tables are horses → cats → dogs; content lists are cats → dogs → horses. CSS displays dogs table/list, cats table/list, then horses table/list. Each section has its own label and no interactive controls. Never reorder table rows, dependent instructions or controls using this pattern. The chapter-navigation lists also exist in the HTML before the three content lists, so they count toward document-wide list indexing.
+
+IMPORTHTML now ends at Example 3. IMPORTXML begins at `examples/example-4.html` and ends at `examples/example-8.html`; update external guide links that used the previous numbering.

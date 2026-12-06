@@ -281,3 +281,17 @@ input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; acc
   .chapter-navigation [aria-current="true"] { text-decoration-color: currentColor; }
   .example-navigation [aria-current="page"] { border-color: CanvasText; }
 }
+
+/* Example 3 reorders independent sections, never table rows or list items. */
+.reordered-breeds { display: flex; flex-direction: column; gap: var(--space-7); margin-block-start: var(--space-7); }
+.breed-panel { min-width: 0; border-block-start: var(--border-rule); padding-block-start: var(--space-5); }
+.breed-panel h2 { font-size: 1.5rem; }
+.breed-panel th, .breed-panel td { text-align: start; overflow-wrap: anywhere; }
+.breed-panel table { table-layout: fixed; }
+.breed-panel tbody tr:nth-child(even) { background: var(--color-surface); }
+.dogs-table { order: 1; }
+.dogs-list { order: 2; }
+.cats-table { order: 3; }
+.cats-list { order: 4; }
+.horses-table { order: 5; }
+.horses-list { order: 6; }
