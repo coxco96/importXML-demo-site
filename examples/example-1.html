@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Example 1 for the IMPORTHTML chapter of the accompanying web scraping guide. Example content forthcoming.">
+    <meta name="description" content="A simple dog breed table for Example 1 in the IMPORTHTML chapter of the accompanying web scraping guide.">
     <title>Example 1 · IMPORTHTML | Web scraping guide companion</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
@@ -46,8 +46,83 @@
 
     <main id="main-content" class="site-container example-main" tabindex="-1">
       <h1>Example 1</h1>
-      <p>Example content forthcoming.</p>
-      <!-- Add only the content and HTML requirements explicitly requested for this example. -->
+      <p id="dog-breeds-scroll-hint" class="metadata">On smaller screens, scroll horizontally to view all four columns.</p>
+      <section class="table-scroll" aria-labelledby="dog-breeds-caption" aria-describedby="dog-breeds-scroll-hint" tabindex="0">
+        <table class="dog-breeds-table">
+          <caption id="dog-breeds-caption">Dog breeds.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dog breed</th>
+              <th scope="col">Typical weight range (lbs)</th>
+              <th scope="col">Coat type</th>
+              <th scope="col">Country of origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Golden Retriever</th>
+              <td>55–75</td>
+              <td>Long, double</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Labrador Retriever</th>
+              <td>55–80</td>
+              <td>Short, double</td>
+              <td>Canada</td>
+            </tr>
+            <tr>
+              <th scope="row">Beagle (larger variety)</th>
+              <td>20–30</td>
+              <td>Short, smooth</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Border Collie</th>
+              <td>30–55</td>
+              <td>Rough or smooth</td>
+              <td>United Kingdom</td>
+            </tr>
+            <tr>
+              <th scope="row">Siberian Husky</th>
+              <td>35–60</td>
+              <td>Thick, double</td>
+              <td>Russia</td>
+            </tr>
+            <tr>
+              <th scope="row">Dachshund (standard)</th>
+              <td>16–32</td>
+              <td>Smooth, long or wirehaired</td>
+              <td>Germany</td>
+            </tr>
+            <tr>
+              <th scope="row">Pug</th>
+              <td>14–18</td>
+              <td>Short, smooth</td>
+              <td>China</td>
+            </tr>
+            <tr>
+              <th scope="row">Boxer</th>
+              <td>50–80</td>
+              <td>Short, smooth</td>
+              <td>Germany</td>
+            </tr>
+            <tr>
+              <th scope="row">Australian Cattle Dog</th>
+              <td>35–50</td>
+              <td>Short, double</td>
+              <td>Australia</td>
+            </tr>
+            <tr>
+              <th scope="row">Dalmatian</th>
+              <td>45–70</td>
+              <td>Short, smooth</td>
+              <td>Croatia</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="metadata">Weight ranges are approximate; breed origins are simplified.</p>
     </main>
 
     <footer class="site-footer">

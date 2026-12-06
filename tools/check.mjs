@@ -17,6 +17,18 @@ const mount = '/preview-subdirectory/';
 const validator = new HtmlValidate({ extends: ['html-validate:recommended'] });
 const pages = [];
 const titles = new Set();
+const dogBreedRows = [
+  ['Golden Retriever', '55–75', 'Long, double', 'United Kingdom'],
+  ['Labrador Retriever', '55–80', 'Short, double', 'Canada'],
+  ['Beagle (larger variety)', '20–30', 'Short, smooth', 'United Kingdom'],
+  ['Border Collie', '30–55', 'Rough or smooth', 'United Kingdom'],
+  ['Siberian Husky', '35–60', 'Thick, double', 'Russia'],
+  ['Dachshund (standard)', '16–32', 'Smooth, long or wirehaired', 'Germany'],
+  ['Pug', '14–18', 'Short, smooth', 'China'],
+  ['Boxer', '50–80', 'Short, smooth', 'Germany'],
+  ['Australian Cattle Dog', '35–50', 'Short, double', 'Australia'],
+  ['Dalmatian', '45–70', 'Short, smooth', 'Croatia'],
+];
 
 async function findPages(directory) {
   for (const item of await readdir(directory, { withFileTypes: true })) {
@@ -60,11 +72,19 @@ async function capture(page, relative, state) {
   await page.screenshot({ path: join(output, `${name}-${state}.png`), fullPage: true });
 }
 
+async function focusedName(page) {
+  return page.locator(':focus').evaluate(element => {
+    const labelledBy = element.getAttribute('aria-labelledby');
+    const label = labelledBy?.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ');
+    return (element.getAttribute('aria-label') || label || element.textContent).trim().replace(/\s+/g, ' ');
+  });
+}
+
 async function checkLayout(page, label) {
   const dimensions = await page.evaluate(() => ({
     viewport: innerWidth,
     document: document.documentElement.scrollWidth,
-    clipped: [...document.querySelectorAll('h1, h2, h3, p, a')].filter(element => {
+    clipped: [...document.querySelectorAll('h1, h2, h3, p, a, th, td, caption')].filter(element => {
       const style = getComputedStyle(element);
       return ['hidden', 'clip'].includes(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
     }).map(element => element.textContent.trim()),
@@ -114,7 +134,29 @@ try {
     }
     if (number) {
       assert.equal(await page.locator('h1').innerText(), `Example ${number}`);
-      assert.equal(await page.locator('main p').innerText(), 'Example content forthcoming.');
+      if (number === 1) {
+        assert.equal(await page.locator('table').count(), 1);
+        assert.equal(await page.locator('caption').innerText(), 'Dog breeds.');
+        assert.equal(await page.locator('table tr').count(), 11);
+        assert.equal(await page.locator('thead tr').count(), 1);
+        assert.equal(await page.locator('tbody tr').count(), 10);
+        assert.deepEqual(await page.locator('thead th[scope="col"]').allTextContents(), ['Dog breed', 'Typical weight range (lbs)', 'Coat type', 'Country of origin']);
+        assert.equal(await page.locator('tbody th[scope="row"]').count(), 10);
+        assert.equal(await page.locator('tbody td').count(), 30);
+        assert.equal(await page.locator('table [colspan], table [rowspan], table table, th *, td *').count(), 0);
+        const rows = await page.locator('tbody tr').evaluateAll(elements => elements.map(row => [...row.children].map(cell => cell.textContent)));
+        assert.deepEqual(rows, dogBreedRows);
+        assert(await page.locator('table tr').evaluateAll(rows => rows.every(row => row.children.length === 4)));
+        assert.equal(await page.locator('main p').last().innerText(), 'Weight ranges are approximate; breed origins are simplified.');
+        assert.equal(await page.getByRole('region', { name: 'Dog breeds.', exact: true }).getAttribute('tabindex'), '0');
+      } else if (number === 2) {
+        assert.equal(await page.locator('main ul').count(), 1);
+        assert.equal(await page.locator('main ul > li').count(), 10);
+        assert.equal(await page.locator('main table, main ul ul, main ul ol').count(), 0);
+        assert.deepEqual(await page.locator('main ul > li').allTextContents(), dogBreedRows.map(([breed, weight, coat, country]) => `${breed} — Typical weight range (lbs): ${weight}; Coat type: ${coat}; Country of origin: ${country}.`));
+      } else {
+        assert.equal(await page.locator('main p').innerText(), 'Example content forthcoming.');
+      }
       const examples = page.getByRole('navigation', { name: `${chapter} examples`, exact: true });
       const start = number <= 5 ? 1 : 6;
       assert.deepEqual(await examples.getByRole('link').allTextContents(), Array.from({ length: 5 }, (_, i) => `Example ${start + i}`));
@@ -176,27 +218,28 @@ try {
     // document so the sequence measures entry from the browser, not restoration.
     await page.goto('about:blank');
     await page.goto(url);
-    const order = [];
-    for (let index = 0; index < await page.locator('a[href]').count(); index++) {
-      await page.keyboard.press('Tab');
-      const focused = page.locator(':focus');
-      order.push(await focused.getAttribute('aria-label') || (await focused.textContent()).trim().replace(/\s+/g, ' '));
-      assert.equal(await focused.evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
-      const bounds = await focused.boundingBox();
-      assert(bounds.width >= 44 && bounds.height >= 44, 'Standalone link target below 44px');
-    }
     const expectedOrder = ['Skip to main content', 'Home', 'IMPORTHTML', 'IMPORTXML'];
     if (number) {
       const start = number <= 5 ? 1 : 6;
       expectedOrder.push(...Array.from({ length: 5 }, (_, index) => `Example ${start + index}`));
     } else if (isIndex) expectedOrder.push(...Array.from({ length: 10 }, (_, index) => `Example ${index + 1}`));
     else expectedOrder.push('Click here to begin');
+    if (number === 1) expectedOrder.push('Dog breeds.');
     expectedOrder.push('All examples');
+    const order = [];
+    for (let index = 0; index < expectedOrder.length; index++) {
+      await page.keyboard.press('Tab');
+      const focused = page.locator(':focus');
+      order.push(await focusedName(page));
+      assert.equal(await focused.evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
+      const bounds = await focused.boundingBox();
+      assert(bounds.width >= 44 && bounds.height >= 44, 'Standalone link target below 44px');
+    }
     assert.deepEqual(order, expectedOrder);
     for (const name of expectedOrder.slice(0, -1).reverse()) {
       await page.keyboard.press('Shift+Tab');
       const focused = page.locator(':focus');
-      assert.equal(await focused.getAttribute('aria-label') || (await focused.textContent()).trim(), name);
+      assert.equal(await focusedName(page), name);
     }
 
     await page.goto('about:blank');
@@ -205,6 +248,17 @@ try {
       await page.setViewportSize({ width, height: 900 });
       await checkLayout(page, `${relative} at ${width}px`);
       await capture(page, relative, `${width}px`);
+    }
+    if (number === 1) {
+      const scrollRegion = page.getByRole('region', { name: 'Dog breeds.', exact: true });
+      assert(await scrollRegion.evaluate(element => element.scrollWidth > element.clientWidth));
+      await scrollRegion.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.querySelector('.table-scroll').scrollLeft > 0);
+      assert.equal(await focusedName(page), 'Dog breeds.');
+      await page.keyboard.press('Tab');
+      assert.equal(await focusedName(page), 'All examples');
+      await page.reload();
     }
     // Text enlargement is distinct from browser zoom; all tokens use rem units.
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });

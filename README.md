@@ -1,13 +1,13 @@
 # Web scraping guide companion
 
-A minimal companion website for an external guide to Google Sheets’ **IMPORTHTML** and **IMPORTXML** functions. The homepage leads to ten standalone example pages. Each currently contains only a heading and “Example content forthcoming.” Actual content and HTML requirements will be supplied individually; no scraping scenarios or datasets have been developed.
+A minimal companion website for an external guide to Google Sheets’ **IMPORTHTML** and **IMPORTXML** functions. The homepage leads to ten standalone example pages. Example 1 contains the supplied dog breed table; Example 2 presents the same information as one native unordered list; Examples 3–10 retain “Example content forthcoming.” Additional content and HTML requirements will be supplied individually.
 
 ## Structure and navigation
 
 ```text
 index.html                 Centered introduction and link to Example 1
 all-examples.html          Minimal complete index, grouped by chapter
-examples/example-1.html    IMPORTHTML, Example 1
+examples/example-1.html    IMPORTHTML, Example 1: dog breed table
 examples/example-2.html    IMPORTHTML, Example 2
 examples/example-3.html    IMPORTHTML, Example 3
 examples/example-4.html    IMPORTHTML, Example 4
@@ -76,7 +76,9 @@ The `:root` block in `assets/css/styles.css` centralizes colors, typography, spa
 | Native table elements, `.table-scroll` | Semantic tables and labelled overflow regions when necessary |
 | `.button`, native controls and `label` | Links styled as calls to action and baseline styles for genuine future controls |
 
-Use buttons for actions and links for navigation. A future form needs visible associated labels, instructions and accessible validation; styling alone does not provide these. A wide table needs a caption and correct header associations. If it genuinely requires horizontal scrolling, use a labelled `.table-scroll` region with `tabindex="0"` and visible scrolling instructions. Avoid unnecessary tab stops on tables that fit. Test every new component’s actual content and behavior when introduced.
+Use buttons for actions and links for navigation. A future form needs visible associated labels, instructions and accessible validation; styling alone does not provide these. Example 1 uses one conventional table with four columns, one header row and ten data rows. Its breed names are row headers; all cells contain plain text. Table-specific styles are scoped to `.dog-breeds-table`, leaving the other example pages unchanged. The labelled, focusable `.table-scroll` section preserves native table semantics and keyboard horizontal scrolling without JavaScript. Its single tab stop remains available at wider sizes as well.
+
+A wide table needs a caption and correct header associations. If it genuinely requires horizontal scrolling, use a labelled `.table-scroll` region with `tabindex="0"` and visible scrolling instructions. Avoid unnecessary tab stops on tables that fit. Test every new component’s actual content and behavior when introduced.
 
 ## Optional accessibility checks
 
@@ -87,7 +89,7 @@ npm ci --prefix tools
 npm run check --prefix tools
 ```
 
-The suite discovers all twelve HTML pages, serves them under a repository-style subdirectory, validates HTML, runs axe at desktop/mobile widths, checks links/assets and navigation/current states, complete-index coverage, keyboard focus and targets, responsive layout, text enlargement/spacing, preference emulation and no-JavaScript navigation. It also verifies color-token contrast. It starts and stops its own loopback server; no preview server is needed for this command. Chrome is used through Playwright’s installed-Chrome channel, so no browser download is required.
+The suite discovers all twelve HTML pages, serves them under a repository-style subdirectory, validates HTML, runs axe at desktop/mobile widths, checks links/assets and navigation/current states, complete-index coverage, exact Example 1 table data/header associations, keyboard focus and targets, responsive layout, text enlargement/spacing, preference emulation and no-JavaScript navigation. It also verifies color-token contrast. It starts and stops its own loopback server; no preview server is needed for this command. Chrome is used through Playwright’s installed-Chrome channel, so no browser download is required.
 
 Optional screenshots and accessibility-tree dumps:
 

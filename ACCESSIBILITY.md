@@ -22,6 +22,7 @@ References: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the [WAI quick referen
 - Inline links are underlined. The homepage call to action is a native link to Example 1. The pending guide URL is plain text without link styling or a keyboard stop; there is no fake destination.
 - The previous banner’s tint, border and typography are retained with neutral educational copy. Warm paper, navy and teal meet the contrast checks below.
 - Forced-colors mode retains system-color focus and visible current-example borders. No animation, flashing, sound, time limits, hover-only information, gestures, custom controls, forms or dynamic messages are present. Reduced-motion preferences are respected.
+- Example 1 contains one native table captioned “Dog breeds.”, with four scoped column headers and ten breed-name row headers. Data stays as plain text in the original HTML. A labelled native section provides horizontal overflow, a visible scrolling hint, keyboard focus and a clear outline. Its one permanent tab stop avoids depending on JavaScript to enable keyboard scrolling at smaller widths. Scoped styles left-align the headers and breed names and add subtle alternating paper/white rows.
 - Shared future content styles do not establish accessibility by themselves. Real tables, images, forms or datasets require their own semantics, alternatives and behavior checks when introduced.
 
 ## Tests performed on 6 December 2026
@@ -30,12 +31,13 @@ Environment: macOS, Chromium-based in-app browser for visual and keyboard observ
 
 | Check | Actual result |
 | --- | --- |
-| axe on all 12 pages, desktop and 320px mobile | 24 audits, 0 violations and 0 incomplete items; 32 passed rules per desktop page, 33 on the complete index. WCAG A/AA through 2.2 and best-practice tags enabled |
+| axe on all 12 pages, desktop and 320px mobile | 24 audits, 0 violations; one mobile color-contrast incomplete item reviewed as described below. Desktop passed rules: 38 on Example 1, 33 on the complete index, 32 on other pages. WCAG A/AA through 2.2 and best-practice tags enabled |
 | HTML validation on all 12 pages | 0 errors and 0 warnings with recommended validation rules |
-| Lighthouse accessibility | Homepage, the complete index, Example 1 and Example 6 scored 100/100; no failed audits or run warnings. Other examples share the shell and were checked with axe, not Lighthouse |
+| Lighthouse accessibility | Example 1 reaudited after adding the table: 100/100, no failed audits or run warnings. Earlier foundation audits of Home, the complete index and Example 6 were also 100/100; those documents are unchanged in this iteration |
 | Native link destinations, fragments and CSS | All local destinations resolve under a repository-style subdirectory; no missing assets, failed requests or page-script errors detected |
 | Navigation assertions | Both chapter starting URLs, five correct sibling numbers, continuous 1–10 numbering, active chapter/example semantics, icon-only Home name/SVG treatment, noninteractive guide reference, every footer link and complete-index coverage pass |
-| Keyboard | Skip link focuses main; forward and reverse source-order navigation, solid visible outlines and minimum 44 × 44px standalone link targets pass on every page at the default desktop size |
+| Keyboard | Skip link focuses main; forward and reverse source-order navigation, solid visible outlines and minimum 44 × 44px standalone link targets pass on every page at the default desktop size. Example 1’s table region appears before the footer; ArrowRight scrolls it at 320px and Tab exits to the footer |
+| Example 1 table | One table, caption “Dog breeds.”, exactly four cells per row, one header row and ten data rows; all supplied values match exactly, no merged/nested cells or child elements inside cells; four column and ten row headers verified |
 | Reflow | All pages at 1440, 768, 375 and 320 CSS pixels: no horizontal page overflow or detected clipped text |
 | 200% text enlargement | Root font increased to 200% at 320px on every page: no horizontal page overflow or detected clipping |
 | Custom text spacing | Line-height 1.5, paragraph spacing 2em, letter spacing .12em and word spacing .16em combined with 200% text at 320px: no detected overflow or clipping |
@@ -43,7 +45,17 @@ Environment: macOS, Chromium-based in-app browser for visual and keyboard observ
 | JavaScript disabled | Main content matches the enabled document on all pages. Each footer reaches the complete index, its Example 10 link opens that example, Home returns to the homepage, and the homepage CTA reaches Example 1 |
 | Production architecture | Plain HTML/CSS; no scripts, external resources, build step or production dependencies |
 
-The repeatable check was adapted from the existing suite to cover all pages and the new navigation hierarchy. A visual review found the chapter labels wrapped unnecessarily at 320px; their flex basis and horizontal padding were adjusted. The suite was rerun successfully after that change. Following approval, the complete index and footer links were added, all twelve pages were tested again, and Lighthouse was rerun on the four representative layouts.
+The repeatable check was adapted from the existing suite to cover all pages and the new navigation hierarchy. A visual review found the chapter labels wrapped unnecessarily at 320px; their flex basis and horizontal padding were adjusted. The suite was rerun successfully after that change. Following approval, the complete index and footer links were added, all twelve pages were tested again, and Lighthouse was rerun on the four representative layouts. After populating Example 1, the full suite was rerun again and Lighthouse rechecked that page. Only Example 1 changed among the example documents.
+
+### Example 1 table review
+
+The initial visual check exposed browser-default centering on `th` elements; scoped `text-align: start` now explicitly left-aligns all column and row headers. The validator preferred a native labelled section over a generic region wrapper; this was corrected before the successful final suite.
+
+At 320px, axe reports one incomplete `color-contrast` item for cells in the horizontally clipped portion of the table, with the reason that they are partially obscured. This was reviewed rather than suppressed: actual computed text/background colors for all 44 cells and the caption were measured. The minimum ratio is **11.97:1**, with 13.04:1 on paper and 13.99:1 on white rows. Scrolling reveals the cells normally. This warning does not indicate a detected contrast failure, and is recorded so future reviews do not mistake an incomplete check for a pass.
+
+Visually inspected Example 1 at 1440px desktop, 768px tablet and 320px mobile. The table stays centered within main; narrow layouts scroll the table region rather than the whole page. Header tint, alternating rows, left alignment, padding and horizontal rules remain consistent with the shared palette. Browser keyboard events reached the rightmost column (scroll position 520px of a 520px range at 320px) with a visible focus outline, and Tab moved to the footer without a trap. The repeatable suite additionally checks 375px, 200% text, custom text spacing, forced-colors/reduced-motion emulation, no-JavaScript content and repository-subdirectory hosting.
+
+The browser accessibility tree exposes exactly one table, one caption, eleven rows, four column headers, ten row headers and thirty ordinary data cells. Native screen-reader announcements and table-navigation commands remain unverified; the environment limitations below still apply. No scraping instructions, formulas, controls or scripts were added to the page.
 
 ### Measured contrast
 
@@ -90,7 +102,7 @@ The following checks remain unverified:
 
 Native computer control was unavailable in this session’s established environment: macOS had reported that Computer Use permission was not granted. The in-app browser and headless audits were usable. No native zoom or screen-reader test is claimed to have passed.
 
-Unused shared styles for tables, directories, breadcrumbs, images and forms have no corresponding example content yet. Their actual associations, labels, overflow, alternatives and interactions must be tested when real content is introduced. Automated overflow/clipping heuristics do not detect every possible overlap or readability issue.
+Unused shared styles for directories, breadcrumbs, images and forms have no corresponding example content yet. Their actual associations, labels, overflow, alternatives and interactions must be tested when real content is introduced. Automated overflow/clipping heuristics do not detect every possible overlap or readability issue.
 
 ## Running the repeatable checks
 
@@ -124,7 +136,7 @@ The Lighthouse command audits Home; use its executable with another page URL for
 5. **Colors and preferences:** Measure actual text/background, control and focus combinations in every used state. Verify color-independent active cues, browser forced colors, actual OS contrast themes, custom colors and reduced-motion settings.
 6. **Content delivery and portability:** Disable JavaScript and reload. Read the original HTTP HTML to confirm all intended content and navigation are present. Test from a repository-style subdirectory; verify links, asset paths, direct example access and browser Back behavior.
 7. **Future components:** Check semantic table captions and header associations with a screen reader; label overflow regions and make them keyboard-operable only where needed. Verify image alternatives/captions. Associate form labels/instructions and accessible errors; announce meaningful dynamic statuses. Unusual scenario markup must retain equivalent accessible information and operation.
-8. **Navigation alternatives:** Verify that the eventual second method can locate every page independently, and remains available and understandable as content grows. Do not assume a process exception for otherwise independently accessible examples.
+8. **Navigation alternatives:** Verify that the complete index can locate every example independently, and remains available and understandable as content grows. Do not assume a process exception for otherwise independently accessible examples.
 
 ## Regression checklist
 
@@ -147,3 +159,9 @@ The Lighthouse command audits Home; use its executable with another page URL for
 - [ ] Documentation reflects actual tests, findings, limitations and navigation changes.
 
 Accessibility defects are functional bugs. Deliberate DOM inconsistencies or other future scraping challenges must preserve semantics, reading order, keyboard use, equivalent information and the shared interface.
+
+## Example 2 list review — 6 December 2026
+
+Example 2 now presents the same ten breed records as one native unordered list in main, with one plain-text item per breed containing all four supplied fields. No nested lists, table, scripts or scraping instructions were added. Existing navigation lists remain unchanged. The approximation note follows the content list.
+
+The complete regression suite was rerun: HTML validation, desktop/mobile axe checks, exact list-data assertions, keyboard navigation, four viewport widths, enlarged text/custom spacing, preference emulation, no-JavaScript content and subdirectory hosting pass. The previously documented Example 1 mobile contrast review remains applicable. Desktop and 320px screenshots of Example 2 were visually inspected; list items wrap naturally without horizontal page overflow. Native screen-reader, actual browser zoom and OS contrast testing remain unverified as documented above. Lighthouse was not rerun for this list-only revision.
