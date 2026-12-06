@@ -227,3 +227,7 @@ One targeted visual pass reviewed all five layouts using desktop/mobile screensh
 Added horse and cat tables after the unchanged dog dataset. All three have four columns, ten data rows, scoped row/column headers, H2-based accessible names and labelled keyboard-scrollable regions. Shared table styling now uses `.breed-data-table`.
 
 Focused checks passed HTML validation, table counts/header associations, desktop and 320px axe (zero violations), 1440/768/320px page reflow, keyboard scrolling and Tab exit, and enlarged text/custom spacing. Desktop screenshot reviewed. The mobile axe contrast incomplete item concerns clipped table cells, as in the earlier table review; the same previously verified palette is retained. Native screen-reader and browser zoom limitations remain. The older full-suite Example 1 assertions still expect one table and require updating before that suite is next used; this revision used a focused temporary check.
+
+## Example 2 additional breed lists — 6 December 2026
+
+Added horse and cat H2 headings followed by native `ul.prose` lists, matching the dog list. Each contains ten breed names from its Example 1 table. Focused HTML validation, heading/list counts and desktop/320px axe checks passed with zero violations or incomplete items; no page-level horizontal overflow was detected. No interactive elements or new styles were added. Native screen-reader and browser zoom limitations remain unchanged. The older full-suite Example 2 assertions expect one list and need updating before reuse.
