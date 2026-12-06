@@ -57,7 +57,7 @@ Headers are duplicated intentionally to preserve original-HTML navigation. When 
 
 ## Shared visual styles
 
-The `:root` block in `assets/css/styles.css` centralizes colors, typography, spacing, borders, dimensions, targets, focus indicators and interactive states. The neutral editorial design uses warm off-white, deep navy, muted teal, locally available serif headings and system sans-serif body text. No externally hosted fonts or assets are used.
+The `:root` block in `assets/css/styles.css` centralizes colors, typography, spacing, borders, dimensions, targets, focus indicators and interactive states. The neutral editorial design uses warm off-white, deep navy, muted teal, one system sans-serif font throughout, using size and weight for hierarchy. Example page H1s are 2.25rem at weight 700; every H2 uses the smaller shared 1.5rem size at weight 600. No externally hosted fonts or assets are used.
 
 | Pattern | Purpose |
 | --- | --- |
@@ -74,7 +74,7 @@ The `:root` block in `assets/css/styles.css` centralizes colors, typography, spa
 | Native table elements, `.table-scroll` | Semantic tables and labelled overflow regions when necessary |
 | `.button`, native controls and `label` | Links styled as calls to action and baseline styles for genuine future controls |
 
-Use buttons for actions and links for navigation. A future form needs visible associated labels, instructions and accessible validation; styling alone does not provide these. Example 1 uses one conventional table with four columns, one header row and ten data rows. Its breed names are row headers; all cells contain plain text. Table-specific styles are scoped to `.dog-breeds-table`, leaving the other example pages unchanged. The labelled, focusable `.table-scroll` section preserves native table semantics and keyboard horizontal scrolling without JavaScript. Its single tab stop remains available at wider sizes as well.
+Use buttons for actions and links for navigation. A future form needs visible associated labels, instructions and accessible validation; styling alone does not provide these. Example 1 uses one conventional table with four columns, one header row and ten data rows. Its breed names are row headers; all cells contain plain text. A preceding H2 names the table through `aria-labelledby`. Content H2 headings across Examples 1–3 inherit the same shared style as Example 2; use this default for future content headings unless explicitly requested otherwise. Table-specific styles are scoped to `.dog-breeds-table`, leaving the other example pages unchanged. The labelled, focusable `.table-scroll` section preserves native table semantics and keyboard horizontal scrolling without JavaScript. Its single tab stop remains available at wider sizes as well.
 
 A wide table needs a caption and correct header associations. If it genuinely requires horizontal scrolling, use a labelled `.table-scroll` region with `tabindex="0"` and visible scrolling instructions. Avoid unnecessary tab stops on tables that fit. Test every new component’s actual content and behavior when introduced.
 

@@ -17,3 +17,9 @@
 - Do not publish, deploy, push remote changes, enable GitHub Pages, add deployment workflows, change repository visibility or modify hosting settings without explicit authorization.
 
 - Example 3 intentionally reorders six independent labelled sections with CSS. Preserve both meaningful source and visual sequences, with no interactive controls inside the reordered content. Do not reorder table rows, list items or dependent content.
+
+- Use one system sans-serif font throughout, with size and weight for hierarchy. Explicitly left-align table headers and cells. All six Example 3 panels use identically styled H2 headings. Each table is named with aria-labelledby referencing its immediately preceding H2; do not add duplicate visible captions.
+
+- Use the shared smaller H2 style (1.5rem, weight 600), with consistent spacing and alignment for content section headings across all examples unless explicitly instructed otherwise. Do not introduce per-example H2 overrides. Tables use a preceding H2 and aria-labelledby rather than duplicate visible captions where this pattern is established.
+
+- Keep a clear visual hierarchy: example H1 headings are 2.25rem/700; all H2 headings are 1.5rem/600. Do not enlarge H2s to match H1s or introduce page-specific H2 size overrides unless requested.

@@ -17,6 +17,7 @@ const mount = '/preview-subdirectory/';
 const validator = new HtmlValidate({ extends: ['html-validate:recommended'] });
 const pages = [];
 const titles = new Set();
+const exampleHeadingStyles = new Set();
 const dogBreedRows = [
   ['Golden Retriever', '55–75', 'Long, double', 'United Kingdom'],
   ['Labrador Retriever', '55–80', 'Short, double', 'Canada'],
@@ -136,7 +137,10 @@ try {
       assert.equal(await page.locator('h1').innerText(), `Example ${number}`);
       if (number === 1) {
         assert.equal(await page.locator('table').count(), 1);
-        assert.equal(await page.locator('caption').innerText(), 'Dog breeds.');
+        assert.equal(await page.locator('main h2').innerText(), 'Dog breeds.');
+        assert.equal(await page.locator('caption').count(), 0);
+        assert.equal(await page.getByRole('table', { name: 'Dog breeds.', exact: true }).count(), 1);
+        assert(await page.locator('table').evaluate(element => element.previousElementSibling.tagName === 'H2' && element.getAttribute('aria-labelledby') === element.previousElementSibling.id));
         assert.equal(await page.locator('table tr').count(), 11);
         assert.equal(await page.locator('thead tr').count(), 1);
         assert.equal(await page.locator('tbody tr').count(), 10);
@@ -155,6 +159,18 @@ try {
         assert.deepEqual(await page.locator('main ul > li').allTextContents(), ['Golden Retriever', 'Labrador Retriever', 'Beagle', 'Border Collie', 'Siberian Husky', 'Dachshund', 'Pug', 'Boxer', 'Australian Cattle Dog', 'Dalmatian']);
       } else if (number === 3) {
         assert.equal(await page.locator('main table').count(), 3);
+        assert.equal(await page.locator('.breed-panel > h2').count(), 6);
+        assert.equal(await page.locator('.breed-panel caption').count(), 0);
+        for (const table of await page.locator('.breed-panel table').all()) {
+          assert(await table.evaluate(element => element.previousElementSibling.tagName === 'H2' && element.getAttribute('aria-labelledby') === element.previousElementSibling.id));
+          assert.equal(await table.getAttribute('aria-label'), null);
+        }
+        const headingStyles = await page.locator('.breed-panel > h2').evaluateAll(elements => elements.map(element => {
+          const style = getComputedStyle(element);
+          return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.marginTop, style.marginBottom, style.textAlign].join('|');
+        }));
+        assert.equal(new Set(headingStyles).size, 1);
+
         assert.equal(await page.locator('main ul').count(), 3);
         for (const table of await page.locator('main table').all()) {
           assert.equal(await table.locator('thead tr').count(), 1);
@@ -185,6 +201,13 @@ try {
       assert.equal(await page.locator('nav').count(), 2);
       assert.equal(await page.locator('.guide-placeholder').innerText(), 'this guide');
       assert.equal(await page.getByRole('link', { name: 'this guide', exact: true }).count(), 0);
+    }
+
+    if ([1, 2, 3].includes(number)) {
+      for (const style of await page.locator('main h2').evaluateAll(elements => elements.map(element => {
+        const s = getComputedStyle(element);
+        return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.marginTop, s.marginBottom, s.textAlign].join('|');
+      }))) exampleHeadingStyles.add(style);
     }
 
     const indexLink = page.getByRole('contentinfo').getByRole('link', { name: 'All examples', exact: true });
@@ -312,6 +335,8 @@ try {
     await page.close();
     console.log(`PASS ${relative}: HTML, axe (${audit.passes.length} passed rules), links, keyboard, 4 viewport widths, text size/spacing, preference emulation, no-JS and subdirectory hosting`);
   }
+
+  assert.equal(exampleHeadingStyles.size, 1, 'Examples 1–3 must share the default H2 style');
 
   // Explicit token pairs, including secondary text and interactive states.
   const css = await readFile(join(root, 'assets/css/styles.css'), 'utf8');

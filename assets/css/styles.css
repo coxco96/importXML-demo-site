@@ -13,7 +13,6 @@
   --color-focus: #172e40;
   --color-focus-gap: #ffffff;
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
   --text-small: 0.9375rem;
   --text-body: 1.0625rem;
   --text-introduction: 1.25rem;
@@ -57,9 +56,9 @@ body {
   margin-inline: auto;
 }
 h1, h2, h3, h4, h5, h6 { line-height: 1.2; text-wrap: pretty; }
-h1, h2 { font-family: var(--font-display); font-weight: 400; }
+h1 { font-weight: 700; }
 h1 { margin: 0 0 var(--space-5); font-size: clamp(2.25rem, 4vw, 3.25rem); }
-h2 { margin: 0 0 var(--space-5); font-size: clamp(1.75rem, 3vw, 2.25rem); }
+h2 { margin: 0 0 var(--space-5); font-size: 1.5rem; font-weight: 600; }
 h3 { margin: 0 0 var(--space-3); font-size: 1.125rem; }
 p { margin: 0 0 var(--space-5); }
 a {
@@ -178,7 +177,6 @@ main:focus, section[tabindex="-1"]:focus {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-7);
 }
-.example-index h2 { font-size: 1.5rem; }
 .index-links { margin: 0; }
 .index-links li + li { margin-block-start: 0; }
 .index-links a {
@@ -232,12 +230,11 @@ figcaption { margin-block-start: var(--space-3); }
 .table-scroll { max-width: 100%; overflow-x: auto; margin-block: var(--space-5); }
 table { width: 100%; border-collapse: collapse; text-align: start; }
 caption { margin-block-end: var(--space-3); text-align: start; font-weight: 700; }
-th, td { padding: var(--space-3) var(--space-4); border-block-end: var(--border-rule); vertical-align: top; }
+th, td { text-align: start; padding: var(--space-3) var(--space-4); border-block-end: var(--border-rule); vertical-align: top; }
 th { font-weight: 700; }
 thead { background: var(--color-tint); }
 /* Example 1: retain a conventional table and contain its two-dimensional overflow. */
 .dog-breeds-table { min-width: 50rem; margin-inline: auto; }
-.dog-breeds-table caption { font-size: var(--text-introduction); }
 .dog-breeds-table th, .dog-breeds-table td { text-align: start; }
 .dog-breeds-table tbody tr:nth-child(even) { background: var(--color-surface); }
 /* Native controls remain native; add visible labels and real behavior before use. */
@@ -285,7 +282,6 @@ input[type="checkbox"], input[type="radio"] { width: 1.5rem; height: 1.5rem; acc
 /* Example 3 reorders independent sections, never table rows or list items. */
 .reordered-breeds { display: flex; flex-direction: column; gap: var(--space-7); margin-block-start: var(--space-7); }
 .breed-panel { min-width: 0; border-block-start: var(--border-rule); padding-block-start: var(--space-5); }
-.breed-panel h2 { font-size: 1.5rem; }
 .breed-panel th, .breed-panel td { text-align: start; overflow-wrap: anywhere; }
 .breed-panel table { table-layout: fixed; }
 .breed-panel tbody tr:nth-child(even) { background: var(--color-surface); }

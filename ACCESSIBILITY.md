@@ -180,3 +180,30 @@ The updated full regression suite passed on all ten pages: HTML validation, desk
 Desktop and 320px screenshots were visually inspected: all sections appear in the intended visual order, tables retain semantics, text wraps, and there is no horizontal page overflow. The original source remains understandable as six independent sections. Native screen-reader, actual zoom and OS high-contrast limitations listed above remain unverified; automated checks do not prove full conformance.
 
 Lighthouse accessibility for the final Example 3 page: 100/100, zero failed audits.
+
+## Typography and caption revision — 6 December 2026
+
+All pages now use the same system sans-serif font stack. Heading hierarchy is expressed through size and weight. Native table headers and cells are explicitly left-aligned in the shared stylesheet. Example 3 retains one visible caption per table; duplicate H2 labels were removed, with each section's accessible name now referencing its caption ID. Tables remain captioned and all scoped header associations and CSS source/visual ordering are preserved.
+
+The full ten-page regression suite passes HTML validation, desktop/mobile axe with zero violations, keyboard, reflow, text enlargement/spacing, preference emulation, no-JavaScript and relative-link checks. The existing Example 1 mobile contrast incomplete item remains reviewed as documented above. Example 3 desktop and 320px screenshots were visually checked for the single labels, alignment and sans-serif hierarchy. Native screen-reader/zoom/OS contrast limitations remain unchanged. Lighthouse was not rerun for this typography revision.
+
+## Example 3 consistent section headings — 6 December 2026
+
+All six breed panels now have an H2. Each table immediately follows its H2 and uses aria-labelledby to reference that heading; the three captions were removed. All six headings share the same computed font, size, weight, line height, margins and alignment. Browser accessibility-tree inspection confirms one H1, six H2 headings and three correctly named tables. Datasets, row/column header associations, list structures, DOM section order and CSS visual order are preserved.
+
+The full ten-page regression suite passes HTML validation, desktop/mobile axe (zero violations), keyboard, four viewport widths, enlarged text/spacing, preference emulation, no-JavaScript and relative-link checks. New assertions verify the six H2 elements, immediately preceding labels, no duplicate captions and identical computed heading styles. Mobile screenshots were visually reviewed. The existing Example 1 contrast incomplete item and native screen-reader/zoom/OS contrast limitations remain documented above. Lighthouse was not rerun for this focused change.
+
+
+## Shared H2 default and Example 1 naming — 6 December 2026
+
+Example 1 now has a preceding H2 naming its table via aria-labelledby, replacing its caption. The scrolling section references the same heading and remains keyboard-focusable. Example 3's smaller H2 override was removed so Examples 1, 2 and all six Example 3 panels inherit Example 2's existing shared H2 size, weight, line height, spacing and alignment. No data or source/visual ordering changed. This shared default is recorded in AGENTS.md for future iterations.
+
+The regression suite verifies accessible table naming, the immediately preceding H2, no duplicate Example 1 caption, and identical computed desktop H2 styles across Examples 1–3, in addition to the existing full-site accessibility checks. Native screen-reader, actual browser zoom and OS contrast testing remain unverified. The previously reviewed Example 1 mobile contrast incomplete item remains applicable.
+
+Final verification: the full ten-page suite passes with zero axe violations and no new incomplete items. Desktop screenshots of Examples 1 and 3 were visually inspected against the shared H2 style. Existing manual-testing limitations remain unchanged; Lighthouse was not rerun for this focused revision.
+
+## Smaller shared H2 hierarchy — 6 December 2026
+
+Corrected the visual heading scale: all H2s now use 1.5rem at weight 600, while example-page H1s retain 2.25rem at weight 700. Removed the redundant index H2 override. The same smaller H2 style applies across every page and is recorded in AGENTS.md. Heading semantics, accessible names, data and ordering are unchanged.
+
+The full ten-page accessibility regression suite passes with zero axe violations, including shared heading consistency, HTML validation, keyboard, reflow and text-spacing/enlargement checks. The existing reviewed Example 1 mobile contrast incomplete item remains. Example 2's desktop screenshot was visually inspected for the clearer H1/H2 hierarchy. Existing native testing limitations remain unchanged; Lighthouse was not rerun for this size/weight adjustment.
